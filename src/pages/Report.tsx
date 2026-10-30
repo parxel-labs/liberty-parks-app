@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Send, CheckCircle, Wrench, AlertTriangle, Trash2, XCircle, Lightbulb, HelpCircle, Camera, Image as ImageIcon } from 'lucide-react';
 import { Layout } from '@/components/layout';
 import { Button } from '@/components/ui/button';
@@ -10,10 +11,91 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Badge } from '@/components/ui/badge';
 import { reportCategories } from '@/data/parkData';
 import { supabase } from '@/supabase-client';
+import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 
+
+const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
+const TARGET_PHOTO_BYTES = 1024 * 1024;
+const MAX_PHOTO_EDGE = 1600;
+
+const PHOTO_TYPES: Record<string, string> = {
+  'image/jpeg': 'image/jpeg',
+  'image/png': 'image/png',
+  'image/webp': 'image/webp',
+  'image/heic': 'image/heic',
+  'image/heif': 'image/heic',
+};
+
+function photoMime(file: File): string {
+  const fromType = PHOTO_TYPES[file.type.toLowerCase()];
+  if (fromType) return fromType;
+  const name = file.name.toLowerCase();
+  if (name.endsWith('.jpg') || name.endsWith('.jpeg')) return 'image/jpeg';
+  if (name.endsWith('.png')) return 'image/png';
+  if (name.endsWith('.webp')) return 'image/webp';
+  if (name.endsWith('.heic') || name.endsWith('.heif')) return 'image/heic';
+  return '';
+}
+
+async function prepareReportImage(file: File): Promise<File> {
+  const mime = photoMime(file);
+  if (!mime) {
+    throw new Error('Use a JPEG, PNG, WebP, or HEIC photo.');
+  }
+
+  let bitmap: ImageBitmap | null = null;
+  try {
+    bitmap = await createImageBitmap(file);
+  } catch {
+    bitmap = null;
+  }
+
+  if (!bitmap) {
+    if (file.size > MAX_PHOTO_BYTES) {
+      throw new Error('This photo is over 10 MB and could not be reduced. Choose a smaller photo.');
+    }
+    if (mime === 'image/heic' && (file.type.toLowerCase() === 'image/heic' || file.name.toLowerCase().endsWith('.heic'))) {
+      return file;
+    }
+    throw new Error('This photo could not be read. Use a JPEG, PNG, WebP, or HEIC photo under 10 MB.');
+  }
+
+  const longSide = Math.max(bitmap.width, bitmap.height);
+  if (longSide <= MAX_PHOTO_EDGE && file.size <= TARGET_PHOTO_BYTES && mime !== 'image/heic') {
+    bitmap.close();
+    return file;
+  }
+
+  const scale = Math.min(1, MAX_PHOTO_EDGE / longSide);
+  const width = Math.max(1, Math.round(bitmap.width * scale));
+  const height = Math.max(1, Math.round(bitmap.height * scale));
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext('2d');
+  if (!context) {
+    bitmap.close();
+    throw new Error('This photo could not be prepared for upload.');
+  }
+  context.drawImage(bitmap, 0, 0, width, height);
+  bitmap.close();
+
+  let blob: Blob | null = null;
+  for (const quality of [0.8, 0.65, 0.5]) {
+    blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
+    if (blob && blob.size <= TARGET_PHOTO_BYTES) break;
+  }
+
+  if (!blob || blob.size > MAX_PHOTO_BYTES) {
+    throw new Error('This photo is still over 10 MB after reducing it. Choose a smaller photo.');
+  }
+
+  const baseName = file.name.replace(/\.[^.]+$/, '') || 'photo';
+  return new File([blob], `${baseName}.jpg`, { type: 'image/jpeg' });
+}
 
 const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
   Wrench,
@@ -46,6 +128,8 @@ const statusColors: Record<Report['status'], string> = {
 
 export default function ReportPage() {
   const { toast } = useToast();
+  const navigate = useNavigate();
+  const { isAdmin } = useAuth();
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string>('');
   const [reports, setReports] = useState<Report[]>([]);
@@ -60,6 +144,7 @@ export default function ReportPage() {
     email: '',
   });
   const [imageFile, setImageFile] = useState<File | null>(null);
+  const [photoError, setPhotoError] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
 
   const fetchReports = async () => {
@@ -151,68 +236,79 @@ const handleSubmit = async (e: React.FormEvent) => {
     return;
   }
 
+  let submitted = false;
+
   try {
     setIsUploading(true);
+    setPhotoError(null);
     let imageUrl = null;
 
     if (imageFile) {
-      const fileExt = imageFile.name.split('.').pop();
+      const mime = photoMime(imageFile);
+      if (!mime || imageFile.size > MAX_PHOTO_BYTES) {
+        setPhotoError('Use a JPEG, PNG, WebP, or HEIC photo under 10 MB.');
+        return;
+      }
+
+      const fileExt = mime === 'image/jpeg' ? 'jpg' : mime.split('/')[1];
       const fileName = `${Math.random().toString(36).substring(2, 15)}_${Date.now()}.${fileExt}`;
-      
+
       const { error: uploadError } = await supabase.storage
         .from('report-images')
-        .upload(fileName, imageFile);
+        .upload(fileName, imageFile, { contentType: mime });
 
       if (uploadError) {
-        console.error('Image upload error:', uploadError);
+        setPhotoError(uploadError.message || 'The photo could not be uploaded.');
         toast({
           title: 'Image Upload Failed',
           description: uploadError.message,
           variant: 'destructive',
         });
-        setIsUploading(false);
         return;
       }
 
       const { data: publicUrlData } = supabase.storage
         .from('report-images')
         .getPublicUrl(fileName);
-        
+
       imageUrl = publicUrlData.publicUrl;
     }
 
-  const res = await fetch(
-    `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/submit-report`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`
-      },
-      body: JSON.stringify({
-        park_id: selectedParkId,
-        type_of_issue: formData.category,
-        brief_description: formData.title,
-        detailed_description: formData.description,
-        email: formData.email || null,
-        image_url: imageUrl,
-      }),
+    const res = await fetch(
+      `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/submit-report`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`
+        },
+        body: JSON.stringify({
+          park_id: selectedParkId,
+          type_of_issue: formData.category,
+          brief_description: formData.title,
+          detailed_description: formData.description,
+          email: formData.email || null,
+          image_url: imageUrl,
+        }),
+      }
+    );
+
+    const data = await res.json().catch(() => ({}));
+
+    if (!res.ok) {
+      const message = data.error || "Failed to submit report";
+      setPhotoError(message);
+      toast({
+        title: "Error",
+        description: message,
+        variant: "destructive",
+      });
+      return;
     }
-  );
 
-  const data = await res.json();
-
-  if (!res.ok) {
-    console.error("Submit report failed:", data);
-    toast({
-      title: "Error",
-      description: data.error || "Failed to submit report",
-      variant: "destructive",
-    });
-    return;
-  }
-  } catch (err) {
-    console.error("Submit report error:", err);
+    submitted = true;
+  } catch {
+    setPhotoError('Failed to submit report');
     toast({
       title: "Error",
       description: "Failed to submit report",
@@ -222,6 +318,8 @@ const handleSubmit = async (e: React.FormEvent) => {
     setIsUploading(false);
   }
 
+  if (!submitted) return;
+
   toast({
     title: 'Report Submitted',
     description: 'Thank you for helping improve our parks.',
@@ -229,6 +327,7 @@ const handleSubmit = async (e: React.FormEvent) => {
 
   setIsSubmitted(true);
   setImageFile(null);
+  setPhotoError(null);
   fetchReports();
 };
 
@@ -238,6 +337,7 @@ const handleSubmit = async (e: React.FormEvent) => {
     setIsSubmitted(false);
     setSelectedCategory('');
     setImageFile(null);
+    setPhotoError(null);
     setFormData({
       park: '',
       category: '',
@@ -278,13 +378,20 @@ const handleSubmit = async (e: React.FormEvent) => {
     <Layout>
       <div className="container py-8">
         {/* Page Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-foreground md:text-4xl mb-2">
-            Report an Issue
-          </h1>
-          <p className="text-muted-foreground">
-            Help us keep our parks safe and beautiful by reporting maintenance issues.
-          </p>
+        <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h1 className="text-3xl font-bold text-foreground md:text-4xl mb-2">
+              Report an Issue
+            </h1>
+            <p className="text-muted-foreground">
+              Help us keep our parks safe and beautiful by reporting maintenance issues.
+            </p>
+          </div>
+          {isAdmin && (
+            <Button variant="outline" onClick={() => navigate('/admin/reports')}>
+              Manage reports
+            </Button>
+          )}
         </div>
 
 
@@ -397,16 +504,26 @@ const handleSubmit = async (e: React.FormEvent) => {
                       <input
                         id="photo-upload"
                         type="file"
-                        accept="image/*"
+                        accept="image/jpeg,image/png,image/webp,image/heic,.jpg,.jpeg,.png,.webp,.heic"
                         capture="environment"
                         className="hidden"
-                        onChange={(e) => {
-                          if (e.target.files && e.target.files[0]) {
-                            setImageFile(e.target.files[0]);
+                        onChange={async (event) => {
+                          const selected = event.target.files?.[0];
+                          event.target.value = '';
+                          if (!selected) return;
+                          setPhotoError(null);
+                          try {
+                            setImageFile(await prepareReportImage(selected));
+                          } catch (error) {
+                            setImageFile(null);
+                            setPhotoError(error instanceof Error ? error.message : 'This photo could not be used.');
                           }
                         }}
                       />
                     </div>
+                    {photoError && (
+                      <p role="alert" className="text-sm text-destructive">{photoError}</p>
+                    )}
                     {imageFile && (
                       <div className="flex items-center gap-2 text-sm text-muted-foreground mt-2">
                         <ImageIcon className="h-4 w-4" />

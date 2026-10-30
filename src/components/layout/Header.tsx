@@ -1,6 +1,6 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
-import { Menu, X, TreePine, LogIn, LogOut, User } from 'lucide-react';
+import { Menu, X, TreePine, LogIn, LogOut, User, ClipboardList } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -10,7 +10,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { Switch } from '@/components/ui/switch';
+import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
+import { useAppSettings } from '@/contexts/AppSettingsContext';
 import { cn } from '@/lib/utils';
 import { CALENDAR_ENABLED, PARK_SELECTOR_ENABLED } from '@/config/features';
 
@@ -34,7 +37,23 @@ export function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
-  const { user, signOut, loading } = useAuth();
+  const { user, isAdmin, signOut, loading } = useAuth();
+  const { maintenanceMode, setMaintenanceMode } = useAppSettings();
+  const { toast } = useToast();
+  const [savingMaintenance, setSavingMaintenance] = useState(false);
+
+  const handleMaintenanceToggle = async (checked: boolean) => {
+    setSavingMaintenance(true);
+    const { error } = await setMaintenanceMode(checked);
+    setSavingMaintenance(false);
+    if (error) {
+      toast({
+        title: 'Could not update maintenance mode',
+        description: error.message,
+        variant: 'destructive',
+      });
+    }
+  };
 
   const handleSignOut = async () => {
     await signOut();
@@ -90,6 +109,26 @@ export function Header() {
                       <LogOut className="mr-2 h-4 w-4" />
                       Sign Out
                     </DropdownMenuItem>
+                    {isAdmin && (
+                      <>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem asChild>
+                          <Link to="/admin/reports">
+                            <ClipboardList className="mr-2 h-4 w-4" />
+                            Manage reports
+                          </Link>
+                        </DropdownMenuItem>
+                        <div className="flex items-center justify-between gap-3 px-2 py-1.5 text-sm">
+                          <span>Temporarily unavailable</span>
+                          <Switch
+                            checked={maintenanceMode}
+                            disabled={savingMaintenance}
+                            onCheckedChange={handleMaintenanceToggle}
+                            aria-label="Show residents a temporarily unavailable page"
+                          />
+                        </div>
+                      </>
+                    )}
                   </DropdownMenuContent>
                 </DropdownMenu>
               ) : (
@@ -141,6 +180,28 @@ export function Header() {
                     <div className="text-sm text-muted-foreground px-2">
                       Signed in as {user.email}
                     </div>
+                    {isAdmin && (
+                      <>
+                        <Link
+                          to="/admin/reports"
+                          onClick={() => setIsMenuOpen(false)}
+                          className="block py-3 text-base font-medium text-muted-foreground hover:text-foreground"
+                        >
+                          Manage reports
+                        </Link>
+                        <div className="flex items-center justify-between py-3">
+                          <span className="text-base font-medium text-muted-foreground">
+                            Temporarily unavailable
+                          </span>
+                          <Switch
+                            checked={maintenanceMode}
+                            disabled={savingMaintenance}
+                            onCheckedChange={handleMaintenanceToggle}
+                            aria-label="Show residents a temporarily unavailable page"
+                          />
+                        </div>
+                      </>
+                    )}
                     <Button
                       variant="outline"
                       className="w-full gap-2"

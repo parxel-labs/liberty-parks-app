@@ -102,7 +102,18 @@ A mobile-optimized Progressive Web App (PWA) providing:
 - React Context API
 - Local state with hooks
 
+### Release gate
 
+Residents see a temporarily unavailable page when `app_settings.maintenance_mode` is on. If that row cannot be read, the app retries once and then shows the same page. Staff can still open `/signin` from that page. Report photos are limited to JPEG, PNG, WebP, and HEIC, at most 10 MB. The report form reduces a large photo to a JPEG no wider or taller than 1600 pixels before upload.
+
+Edge function secrets:
+
+- `GOOGLE_CLIENT_ID`
+- `GOOGLE_CLIENT_SECRET`
+- `GOOGLE_REFRESH_TOKEN`
+- `SUPABASE_URL`
+- `SUPABASE_SERVICE_ROLE_KEY`
+- `ALLOWED_ORIGINS` — comma-separated. Use `https://libertyparks.org,https://liberty-parks-app.vercel.app,http://localhost:8080` so local development, the Vercel app, and the public site are allowed. Any other origin is rejected. `get-emails` does not require a signed-in user. It keeps the parsed announcement list for 5 minutes in the function instance. A new instance calls Gmail again. `submit-report` forces `status` to `pending` and rate-limits by the platform client address (`x-real-ip`, otherwise the last `x-forwarded-for` hop).
 
 ---
 

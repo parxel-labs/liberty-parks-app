@@ -1,7 +1,13 @@
 // @ts-nocheck
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from "@supabase/supabase-js";
 
 const SENDER_EMAIL = "noreply@civicplus.com";
+const EMAIL_CACHE_MS = 5 * 60 * 1000;
+
+// One isolate keeps the parsed announcement list. A new isolate starts cold
+// and calls Gmail again. Failures are not cached.
+let emailCache: { expiresAt: number; body: string } | null = null;
 
 // Month name → number map for parsing "March 02, 2026"
 const MONTH_MAP: Record<string, number> = {
@@ -31,8 +37,7 @@ async function getAccessToken(): Promise<string> {
   });
 
   if (!res.ok) {
-    const err = await res.text();
-    throw new Error(`Failed to refresh access token: ${err}`);
+    throw new Error("Failed to refresh access token");
   }
 
   const { access_token } = await res.json();
@@ -155,15 +160,108 @@ function isParkRelated(title: string, body: string): boolean {
   return PARK_KEYWORDS.some((kw) => text.includes(kw));
 }
 
-const CORS_HEADERS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Authorization, Content-Type",
-};
+async function loadAnnouncementOverrides(): Promise<{
+  hidden: Set<string>;
+  edited: Map<string, { title: string; date: string; body: string | null }>;
+}> {
+  const hidden = new Set<string>();
+  const edited = new Map<string, { title: string; date: string; body: string | null }>();
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!supabaseUrl || !serviceRoleKey) return { hidden, edited };
+
+  const supabase = createClient(supabaseUrl, serviceRoleKey);
+  const { data, error } = await supabase
+    .from("announcements")
+    .select("gmail_id, title, date, body, hidden");
+  if (error || !data) return { hidden, edited };
+
+  for (const row of data) {
+    if (row.hidden) hidden.add(row.gmail_id);
+    else edited.set(row.gmail_id, { title: row.title, date: row.date, body: row.body });
+  }
+  return { hidden, edited };
+}
+
+function allowedOrigin(req: Request): string | null {
+  const origin = req.headers.get("origin");
+  if (!origin) return null;
+  const allowed = (Deno.env.get("ALLOWED_ORIGINS") ?? "")
+    .split(",")
+    .map((value) => value.trim())
+    .filter(Boolean);
+  return allowed.includes(origin) ? origin : null;
+}
+
+function corsHeaders(origin: string): Record<string, string> {
+  return {
+    "Access-Control-Allow-Origin": origin,
+    Vary: "Origin",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Authorization, Content-Type",
+  };
+}
 
 Deno.serve(async (req: Request) => {
+  const origin = allowedOrigin(req);
+  if (!origin) {
+    return new Response(JSON.stringify({ error: "Origin not allowed" }), {
+      status: 403,
+      headers: { "Content-Type": "application/json" },
+    });
+  }
+
+  const responseHeaders = {
+    "Content-Type": "application/json",
+    ...corsHeaders(origin),
+  };
+
   if (req.method === "OPTIONS") {
-    return new Response(null, { headers: CORS_HEADERS });
+    return new Response(null, { status: 204, headers: corsHeaders(origin) });
+  }
+
+  if (req.method !== "GET" && req.method !== "POST") {
+    return new Response(JSON.stringify({ error: "Method not allowed" }), {
+      status: 405,
+      headers: responseHeaders,
+    });
+  }
+
+  const requestUrl = new URL(req.url);
+  if ([...requestUrl.searchParams.keys()].length > 0) {
+    return new Response(JSON.stringify({ error: "Query parameters are not accepted" }), {
+      status: 400,
+      headers: responseHeaders,
+    });
+  }
+
+  if (req.method === "POST") {
+    const rawBody = await req.text();
+    if (rawBody.trim().length > 0) {
+      try {
+        const parsed = JSON.parse(rawBody);
+        const emptyObject =
+          parsed !== null &&
+          typeof parsed === "object" &&
+          !Array.isArray(parsed) &&
+          Object.keys(parsed).length === 0;
+        if (!emptyObject) {
+          return new Response(JSON.stringify({ error: "Request body is not accepted" }), {
+            status: 400,
+            headers: responseHeaders,
+          });
+        }
+      } catch {
+        return new Response(JSON.stringify({ error: "Request body is not accepted" }), {
+          status: 400,
+          headers: responseHeaders,
+        });
+      }
+    }
+  }
+
+  if (emailCache && Date.now() < emailCache.expiresAt) {
+    return new Response(emailCache.body, { headers: responseHeaders });
   }
 
   try {
@@ -177,17 +275,16 @@ Deno.serve(async (req: Request) => {
     );
 
     if (!listRes.ok) {
-      const err = await listRes.text();
-      throw new Error(`Gmail list request failed: ${err}`);
+      throw new Error("Gmail list request failed");
     }
 
     const listData = await listRes.json();
     const messages: { id: string }[] = listData.messages ?? [];
 
     if (messages.length === 0) {
-      return new Response(JSON.stringify([]), {
-        headers: { "Content-Type": "application/json", ...CORS_HEADERS },
-      });
+      const body = JSON.stringify([]);
+      emailCache = { expiresAt: Date.now() + EMAIL_CACHE_MS, body };
+      return new Response(body, { headers: responseHeaders });
     }
 
     // Fetch and parse each message sequentially to avoid rate limits
@@ -232,21 +329,38 @@ Deno.serve(async (req: Request) => {
       });
     }
 
+    let overrides = { hidden: new Set<string>(), edited: new Map<string, { title: string; date: string; body: string | null }>() };
+    try {
+      overrides = await loadAnnouncementOverrides();
+    } catch (overrideError) {
+      console.warn("Could not load announcement overrides", overrideError);
+    }
+
+    const visible = results
+      .filter((item) => !overrides.hidden.has(item.id))
+      .map((item) => {
+        const edit = overrides.edited.get(item.id);
+        if (!edit) return item;
+        return {
+          ...item,
+          title: edit.title,
+          date: edit.date,
+          body: edit.body ?? item.body,
+        };
+      });
+
     // Sort newest first
-    results.sort((a, b) => b.date.localeCompare(a.date));
+    visible.sort((a, b) => b.date.localeCompare(a.date));
 
-    return new Response(JSON.stringify(results), {
-      headers: { "Content-Type": "application/json", ...CORS_HEADERS },
-    });
+    const body = JSON.stringify(visible);
+    emailCache = { expiresAt: Date.now() + EMAIL_CACHE_MS, body };
+    return new Response(body, { headers: responseHeaders });
 
-  } catch (err: any) {
-    console.error("get-emails error:", err);
+  } catch (_err: unknown) {
+    console.error("get-emails failed");
     return new Response(
-      JSON.stringify({ error: err?.message ?? "Unknown error" }),
-      {
-        status: 500,
-        headers: { "Content-Type": "application/json", ...CORS_HEADERS },
-      }
+      JSON.stringify({ error: "Could not load announcements." }),
+      { status: 500, headers: responseHeaders }
     );
   }
 });

@@ -303,6 +303,8 @@ export default function VotingPage() {
   const handleDeletePoll = async (id: string) => {
     if (!supabase) return;
     try {
+      const { error: choiceError } = await supabase.from('choices').delete().eq('poll_id', id);
+      if (choiceError) throw choiceError;
       const { error } = await supabase.from('polls').delete().eq('id', id);
       if (error) throw error;
       toast({ title: 'Deleted', description: 'Poll deleted successfully.' });
@@ -415,18 +417,19 @@ export default function VotingPage() {
 
                       {/* Admin Actions */}
                       {isAdmin && (
-                        <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <div className="flex gap-2">
                           <Button
                             variant="secondary"
                             size="sm"
                             className="h-8 w-8 p-0"
+                            aria-label="Edit poll"
                             onClick={() => { setEditingPoll(poll); setIsDialogOpen(true); }}
                           >
                             <Pencil className="h-4 w-4" />
                           </Button>
                           <AlertDialog>
                             <AlertDialogTrigger asChild>
-                              <Button variant="destructive" size="sm" className="h-8 w-8 p-0">
+                              <Button variant="destructive" size="sm" className="h-8 w-8 p-0" aria-label="Delete poll">
                                 <Trash2 className="h-4 w-4" />
                               </Button>
                             </AlertDialogTrigger>
