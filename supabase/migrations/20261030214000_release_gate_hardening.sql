@@ -62,10 +62,8 @@ grant execute on function public.check_rate_limit(text, text, integer, interval)
 
 revoke insert, delete, truncate on table public.profiles from anon, authenticated;
 
--- d. 10 MB and the four image types. The bucket columns are what the Storage
--- API enforces. The insert policy repeats the check. No object is stored in
--- this bucket on dev, so metadata keys are the Storage API's size and
--- mimetype fields, not values read from an existing row.
+-- d. 10 MB and the four image types. The Storage API enforces file_size_limit
+-- and allowed_mime_types. The insert policy checks the bucket and extension.
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values (
@@ -79,9 +77,8 @@ on conflict (id) do update
 set file_size_limit = excluded.file_size_limit,
     allowed_mime_types = excluded.allowed_mime_types;
 
--- The bucket limits above are what the Storage API enforces. The metadata
--- predicates below repeat them. If a real upload fails because metadata has
--- no size or mimetype key, drop those predicates and keep the bucket limits.
+-- file_size_limit and allowed_mime_types on the bucket are what the Storage
+-- API enforces. The policy only checks the bucket and the file extension.
 
 drop policy if exists "Allow public uploads to report-images" on storage.objects;
 
@@ -92,15 +89,6 @@ to public
 with check (
   bucket_id = 'report-images'
   and lower(storage.extension(name)) in ('jpg', 'jpeg', 'png', 'webp', 'heic')
-  and coalesce(metadata->>'mimetype', '') in (
-    'image/jpeg',
-    'image/png',
-    'image/webp',
-    'image/heic'
-  )
-  and coalesce(metadata->>'size', '') ~ '^[0-9]+$'
-  and (metadata->>'size')::bigint > 0
-  and (metadata->>'size')::bigint <= 10485760
 );
 
 -- Rollback. Do not run this with the statements above.

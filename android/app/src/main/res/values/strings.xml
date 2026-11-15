@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Liberty Township Parks</string>
+    <string name="title_activity_main">Liberty Township Parks</string>
+    <string name="package_name">app.libertytownship.parks</string>
+    <string name="custom_url_scheme">app.libertytownship.parks</string>
+</resources>

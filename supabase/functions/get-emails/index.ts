@@ -17,12 +17,14 @@ const MONTH_MAP: Record<string, number> = {
 
 /** Exchange refresh token for a fresh access token */
 async function getAccessToken(): Promise<string> {
+  const required = ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "GOOGLE_REFRESH_TOKEN"] as const;
+  const missing = required.filter((name) => !Deno.env.get(name));
   const clientId = Deno.env.get("GOOGLE_CLIENT_ID");
   const clientSecret = Deno.env.get("GOOGLE_CLIENT_SECRET");
   const refreshToken = Deno.env.get("GOOGLE_REFRESH_TOKEN");
 
-  if (!clientId || !clientSecret || !refreshToken) {
-    throw new Error("Missing GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, or GOOGLE_REFRESH_TOKEN.");
+  if (missing.length > 0 || !clientId || !clientSecret || !refreshToken) {
+    throw new Error(`Missing ${missing.join(", ") || "Google credentials"}`);
   }
 
   const res = await fetch("https://oauth2.googleapis.com/token", {
@@ -37,7 +39,7 @@ async function getAccessToken(): Promise<string> {
   });
 
   if (!res.ok) {
-    throw new Error("Failed to refresh access token");
+    throw new Error(`Token refresh failed with HTTP ${res.status}`);
   }
 
   const { access_token } = await res.json();
@@ -275,7 +277,7 @@ Deno.serve(async (req: Request) => {
     );
 
     if (!listRes.ok) {
-      throw new Error("Gmail list request failed");
+      throw new Error(`Gmail list failed with HTTP ${listRes.status}`);
     }
 
     const listData = await listRes.json();
@@ -332,8 +334,8 @@ Deno.serve(async (req: Request) => {
     let overrides = { hidden: new Set<string>(), edited: new Map<string, { title: string; date: string; body: string | null }>() };
     try {
       overrides = await loadAnnouncementOverrides();
-    } catch (overrideError) {
-      console.warn("Could not load announcement overrides", overrideError);
+    } catch {
+      console.warn("Could not load announcement overrides");
     }
 
     const visible = results
@@ -356,8 +358,11 @@ Deno.serve(async (req: Request) => {
     emailCache = { expiresAt: Date.now() + EMAIL_CACHE_MS, body };
     return new Response(body, { headers: responseHeaders });
 
-  } catch (_err: unknown) {
-    console.error("get-emails failed");
+  } catch (err: unknown) {
+    const name = err instanceof Error ? err.name : "Error";
+    const reason = err instanceof Error ? err.message : "unknown error";
+    const safe = reason.replace(/bearer\s+\S+/gi, "bearer redacted").slice(0, 180);
+    console.error(`${name}: ${safe}`);
     return new Response(
       JSON.stringify({ error: "Could not load announcements." }),
       { status: 500, headers: responseHeaders }

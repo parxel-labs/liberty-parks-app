@@ -10,7 +10,9 @@ if (!supabaseUrl || !serviceRoleKey) {
 const supabase = createClient(supabaseUrl, serviceRoleKey)
 
 const MAX_REQUESTS = 5
+const GLOBAL_MAX_REQUESTS = 30
 const ACTION = "submit_report"
+const GLOBAL_ACTION = "submit_report_global"
 
 function allowedOrigin(req: Request): string | null {
   const origin = req.headers.get("origin")
@@ -31,18 +33,17 @@ function corsHeaders(origin: string): Record<string, string> {
   }
 }
 
-// The first x-forwarded-for value is whatever the caller sent. The Supabase
-// edge proxy sets x-real-ip to the connecting address. If that header is
-// absent, the last x-forwarded-for hop is the one a proxy appends.
+// cf-connecting-ip is the caller’s public address. sb-forwarded-for carries
+// the same address when that header is absent. x-real-ip is not set, and the
+// last x-forwarded-for hop is a rotating edge address.
 function clientAddress(req: Request): string {
-  const realIp = req.headers.get("x-real-ip")?.trim()
-  if (realIp) return realIp
+  const connecting = req.headers.get("cf-connecting-ip")?.trim()
+  if (connecting) return connecting
 
-  const hops = (req.headers.get("x-forwarded-for") ?? "")
-    .split(",")
-    .map((value) => value.trim())
-    .filter(Boolean)
-  return hops.length > 0 ? hops[hops.length - 1] : "unknown"
+  const forwarded = req.headers.get("sb-forwarded-for")?.trim()
+  if (forwarded) return forwarded
+
+  return "unknown"
 }
 
 Deno.serve(async (req) => {
@@ -88,6 +89,28 @@ Deno.serve(async (req) => {
   }
 
   if (!allowed) {
+    return new Response(JSON.stringify({ error: "Too many requests. Please try again later." }), {
+      status: 429,
+      headers,
+    })
+  }
+
+  const { data: globalAllowed, error: globalError } = await supabase.rpc("check_rate_limit", {
+    p_ip: "global",
+    p_action: GLOBAL_ACTION,
+    p_max: GLOBAL_MAX_REQUESTS,
+    p_window: "1 hour",
+  })
+
+  if (globalError || globalAllowed == null) {
+    console.error("Global rate limit check failed")
+    return new Response(JSON.stringify({ error: "Internal error" }), {
+      status: 500,
+      headers,
+    })
+  }
+
+  if (!globalAllowed) {
     return new Response(JSON.stringify({ error: "Too many requests. Please try again later." }), {
       status: 429,
       headers,

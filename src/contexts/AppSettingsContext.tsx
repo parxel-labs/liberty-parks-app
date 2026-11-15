@@ -8,6 +8,23 @@ interface AppSettingsContextType {
 }
 
 const AppSettingsContext = createContext<AppSettingsContextType | undefined>(undefined);
+const SETTINGS_TIMEOUT_MS = 5000;
+
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('timeout')), ms);
+    promise.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (error) => {
+        clearTimeout(timer);
+        reject(error);
+      },
+    );
+  });
+}
 
 export function AppSettingsProvider({ children }: { children: ReactNode }) {
   const [maintenanceMode, setMaintenanceModeState] = useState(false);
@@ -18,21 +35,30 @@ export function AppSettingsProvider({ children }: { children: ReactNode }) {
 
     async function readSettings() {
       if (!supabase) return null;
-      const { data, error } = await supabase
-        .from('app_settings')
-        .select('maintenance_mode')
-        .eq('id', 1)
-        .maybeSingle();
-
-      if (error || !data) return null;
-      return Boolean(data.maintenance_mode);
+      try {
+        // A hung request must not leave the Loading screen up. One attempt
+        // waits five seconds, then the caller retries once and fails closed.
+        const { data, error } = await withTimeout(
+          supabase
+            .from('app_settings')
+            .select('maintenance_mode')
+            .eq('id', 1)
+            .maybeSingle(),
+          SETTINGS_TIMEOUT_MS,
+        );
+        if (error || !data) return null;
+        return Boolean(data.maintenance_mode);
+      } catch {
+        return null;
+      }
     }
 
     async function load() {
       // Fail closed. A kill switch that stays off when the settings row
       // cannot be read leaves the public site up. One retry covers a
-      // transient error. A production build with no Supabase client also
-      // fails closed. Vite dev keeps that path open for the local mock.
+      // transient error or a timed-out request. A production build with no
+      // Supabase client also fails closed. Vite dev keeps that path open
+      // for the local mock.
       if (!supabase) {
         if (!cancelled) {
           if (import.meta.env.PROD) setMaintenanceModeState(true);
