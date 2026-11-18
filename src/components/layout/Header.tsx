@@ -12,8 +12,8 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/hooks/use-toast';
-import { useAuth } from '@/contexts/AuthContext';
-import { useAppSettings } from '@/contexts/AppSettingsContext';
+import { useAuth } from '@/contexts/useAuth';
+import { useAppSettings } from '@/contexts/useAppSettings';
 import { cn } from '@/lib/utils';
 import { CALENDAR_ENABLED, PARK_SELECTOR_ENABLED } from '@/config/features';
 

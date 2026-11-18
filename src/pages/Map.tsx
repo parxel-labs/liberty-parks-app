@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, useRef } from 'react';
+import { useState, useCallback, useEffect, useRef, type ComponentType } from 'react';
 import { MapPin, Filter, AlertTriangle, Toilet, Armchair, TreePine, Car, Baby, UtensilsCrossed, Trophy, Info, Leaf, Waves, LocateFixed, Volleyball, Dumbbell, ExternalLink } from 'lucide-react';
 import { CiBaseball } from 'react-icons/ci';
 import { MdOutlineSportsCricket, MdOutlineSportsTennis } from 'react-icons/md';
@@ -38,7 +38,7 @@ const amenityFilters = [
 ];
 
 
-const IconMap: Record<string, any> = {
+const IconMap: Record<string, ComponentType<{ className?: string }>> = {
   Toilet, Armchair, TreePine, Car, Baby, UtensilsCrossed, Trophy, Info, Leaf, CiBaseball, MdOutlineSportsCricket, MdOutlineSportsTennis, IoIosBasketball, Volleyball, GiFishingNet, GiSoccerBall, FaPersonShelter, GiFishingPole, TbPlayHandball, TbPicnicTable, Dumbbell
 };
 

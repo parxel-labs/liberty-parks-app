@@ -1,7 +1,7 @@
 import { Header } from './Header';
 import { Footer } from './Footer';
-import { useAuth } from '@/contexts/AuthContext';
-import { useAppSettings } from '@/contexts/AppSettingsContext';
+import { useAuth } from '@/contexts/useAuth';
+import { useAppSettings } from '@/contexts/useAppSettings';
 
 interface LayoutProps {
   children: React.ReactNode;

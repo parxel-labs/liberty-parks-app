@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Send, CheckCircle, Wrench, AlertTriangle, Trash2, XCircle, Lightbulb, HelpCircle, Camera, Image as ImageIcon } from 'lucide-react';
 import { Layout } from '@/components/layout';
@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Badge } from '@/components/ui/badge';
 import { reportCategories } from '@/data/parkData';
 import { supabase } from '@/supabase-client';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/useAuth';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
@@ -147,7 +147,7 @@ export default function ReportPage() {
   const [photoError, setPhotoError] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
 
-  const fetchReports = async () => {
+  const fetchReports = useCallback(async () => {
     if (!supabase) return;
     console.time('fetchReports'); // Start timer
 
@@ -172,10 +172,10 @@ export default function ReportPage() {
     console.log('Fetched reports:', data?.length || 0, 'records');
     setReports(data as Report[]);
     setIsLoading(false);
-  };
+  }, [toast]);
 
 
-  const fetchParks = async () => {
+  const fetchParks = useCallback(async () => {
     console.time('fetchParks'); // Start timer
     const { data, error } = await supabase
       .from('parks')
@@ -199,13 +199,13 @@ export default function ReportPage() {
       map[park.id] = park.park_name;
     });
     setParksMap(map);
-  };
+  }, []);
 
 
   useEffect(() => {
-  fetchParks();
-  fetchReports();
-}, []);
+    fetchParks();
+    fetchReports();
+  }, [fetchParks, fetchReports]);
 
 
 const handleSubmit = async (e: React.FormEvent) => {

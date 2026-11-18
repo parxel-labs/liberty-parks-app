@@ -1,16 +1,9 @@
-import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
+import { useEffect, useState, ReactNode } from 'react';
 import { supabase } from '@/supabase-client';
-
-interface AppSettingsContextType {
-  maintenanceMode: boolean;
-  loading: boolean;
-  setMaintenanceMode: (enabled: boolean) => Promise<{ error: Error | null }>;
-}
-
-const AppSettingsContext = createContext<AppSettingsContextType | undefined>(undefined);
+import { AppSettingsContext } from './app-settings-context';
 const SETTINGS_TIMEOUT_MS = 5000;
 
-function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+function withTimeout<T>(promise: PromiseLike<T>, ms: number): Promise<T> {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error('timeout')), ms);
     promise.then(
@@ -108,12 +101,4 @@ export function AppSettingsProvider({ children }: { children: ReactNode }) {
       {children}
     </AppSettingsContext.Provider>
   );
-}
-
-export function useAppSettings() {
-  const context = useContext(AppSettingsContext);
-  if (!context) {
-    throw new Error('useAppSettings must be used within an AppSettingsProvider');
-  }
-  return context;
 }
