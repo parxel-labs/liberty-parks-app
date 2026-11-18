@@ -29,7 +29,7 @@ import { Info, Loader2, CalendarOff, Plus, Pencil, Trash2, RotateCcw } from "luc
 import { format, parseISO } from "date-fns";
 import { CALENDAR_ENABLED } from "@/config/features";
 import { supabase } from "@/supabase-client";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth } from "@/contexts/useAuth";
 import { useToast } from "@/hooks/use-toast";
 
 const EDGE_FUNCTION_URL =
@@ -159,8 +159,8 @@ export default function Announcements() {
         throw new Error(payload?.error ?? "Failed to load announcements.");
       }
       emails = payload;
-    } catch (err: any) {
-      emailError = err?.message ?? "Failed to load announcements.";
+    } catch (err: unknown) {
+      emailError = err instanceof Error ? err.message : "Failed to load announcements.";
     }
 
     let stored: StoredAnnouncement[] = [];

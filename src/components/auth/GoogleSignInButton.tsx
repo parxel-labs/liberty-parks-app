@@ -1,6 +1,6 @@
 import { GoogleLogin } from '@react-oauth/google';
 import { supabase } from "@/supabase-client";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth } from "@/contexts/useAuth";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";

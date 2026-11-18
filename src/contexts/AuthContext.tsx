@@ -1,20 +1,7 @@
-import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
-import { User, Session, AuthError } from '@supabase/supabase-js';
+import { useEffect, useState, ReactNode } from 'react';
+import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/supabase-client';
-
-interface AuthContextType {
-    user: User | null;
-    session: Session | null;
-    isAdmin: boolean;
-    loading: boolean;
-    signIn: (email: string, password: string) => Promise<{ error: AuthError | null }>;
-    signUp: (email: string, password: string, firstName: string, lastName: string) => Promise<{ session: Session | null; error: AuthError | null }>;
-    signInWithGoogleMock: () => Promise<{ error: AuthError | null }>;
-    signOut: () => Promise<void>;
-    verifyOtp: (email: string, token: string) => Promise<{ session: Session | null; error: AuthError | null }>;
-}
-
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
+import { AuthContext } from './auth-context';
 
 export function AuthProvider({ children }: { children: ReactNode }) {
     const [user, setUser] = useState<User | null>(null);
@@ -70,7 +57,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return () => subscription.unsubscribe();
     }, []);
 
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const checkAdminStatus = async (userId: string) => {
         if (!supabase) return;
 
@@ -268,12 +254,4 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
-}
-
-export function useAuth() {
-    const context = useContext(AuthContext);
-    if (context === undefined) {
-        throw new Error('useAuth must be used within an AuthProvider');
-    }
-    return context;
 }

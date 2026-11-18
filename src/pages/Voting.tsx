@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { ThumbsUp, ThumbsDown, CheckCircle2, AlertCircle, Clock, Plus, Pencil, Trash2 } from 'lucide-react';
 import { Layout } from '@/components/layout';
 import { Button } from '@/components/ui/button';
@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/supabase-client';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/useAuth';
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import {
@@ -61,6 +61,12 @@ interface PollWithData extends Poll {
   userVote?: string; // current user's vote option
 }
 
+interface VoteRow {
+  poll_id: string;
+  vote_option: string | null;
+  user_id: string;
+}
+
 export default function VotingPage() {
   const { toast } = useToast();
   const { user, isAdmin } = useAuth();
@@ -76,31 +82,9 @@ export default function VotingPage() {
     title: '', description: '', classification: 'amenity', tier: 'small', type: 'yes_no', endtime: ''
   });
   const [choicesInput, setChoicesInput] = useState<string>(''); // Line separated
+  const pollsLoaded = useRef(false);
 
-  useEffect(() => {
-    fetchPollsData();
-  }, [user]);
-
-  // Reset form when dialog opens/closes
-  useEffect(() => {
-    if (!isDialogOpen) {
-      setEditingPoll(null);
-      setFormData({ title: '', description: '', classification: 'amenity', tier: 'small', type: 'yes_no', endtime: '' });
-      setChoicesInput('');
-    } else if (editingPoll) {
-      setFormData({
-        title: editingPoll.title,
-        description: editingPoll.description,
-        classification: editingPoll.classification,
-        tier: editingPoll.tier,
-        type: editingPoll.type,
-        endtime: new Date(editingPoll.endtime).toISOString().slice(0, 16) // Format for datetime-local
-      });
-      setChoicesInput(editingPoll.choices.map(c => c.choice).join('\n'));
-    }
-  }, [isDialogOpen, editingPoll]);
-
-  const fetchPollsData = async () => {
+  const fetchPollsData = useCallback(async () => {
     if (!supabase) {
       setIsLoading(false);
       return;
@@ -108,7 +92,7 @@ export default function VotingPage() {
 
     try {
       // Don't set loading on refresh to avoid flash
-      if (polls.length === 0) setIsLoading(true);
+      if (!pollsLoaded.current) setIsLoading(true);
 
       // 1. Fetch Polls
       const { data: pollsData, error: pollsError } = await supabase
@@ -137,7 +121,7 @@ export default function VotingPage() {
         const pollChoices = (choicesData as PollChoice[]).filter(c => c.poll_id === poll.id);
 
         // Count votes
-        const pollVotes = (votesData as any[]).filter(v => v.poll_id === poll.id);
+        const pollVotes = ((votesData ?? []) as VoteRow[]).filter(v => v.poll_id === poll.id);
         const voteCounts: Record<string, number> = {};
 
         // Initialize counts
@@ -159,7 +143,7 @@ export default function VotingPage() {
 
           // Check if it's user's vote
           if (user && v.user_id === user.id) {
-            userVote = v.vote_option;
+            userVote = v.vote_option ?? undefined;
           }
         });
 
@@ -172,6 +156,7 @@ export default function VotingPage() {
         };
       });
 
+      pollsLoaded.current = true;
       setPolls(processedPolls);
     } catch (error) {
       console.error('Error fetching voting data:', error);
@@ -183,7 +168,30 @@ export default function VotingPage() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [toast, user]);
+
+  useEffect(() => {
+    fetchPollsData();
+  }, [fetchPollsData]);
+
+  // Reset form when dialog opens/closes
+  useEffect(() => {
+    if (!isDialogOpen) {
+      setEditingPoll(null);
+      setFormData({ title: '', description: '', classification: 'amenity', tier: 'small', type: 'yes_no', endtime: '' });
+      setChoicesInput('');
+    } else if (editingPoll) {
+      setFormData({
+        title: editingPoll.title,
+        description: editingPoll.description,
+        classification: editingPoll.classification,
+        tier: editingPoll.tier,
+        type: editingPoll.type,
+        endtime: new Date(editingPoll.endtime).toISOString().slice(0, 16) // Format for datetime-local
+      });
+      setChoicesInput(editingPoll.choices.map(c => c.choice).join('\n'));
+    }
+  }, [isDialogOpen, editingPoll]);
 
   const handleVote = async (pollId: string, option: string) => {
     if (!user) {
@@ -290,11 +298,11 @@ export default function VotingPage() {
       setIsDialogOpen(false);
       fetchPollsData();
 
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error saving poll:', error);
       toast({
         title: 'Error',
-        description: error.message || 'Failed to save poll.',
+        description: error instanceof Error ? error.message : 'Failed to save poll.',
         variant: 'destructive'
       });
     }
@@ -567,7 +575,7 @@ export default function VotingPage() {
               <div className="grid grid-cols-2 gap-4">
                 <div className="grid gap-2">
                   <Label>Category</Label>
-                  <Select value={formData.classification} onValueChange={(val: any) => setFormData({ ...formData, classification: val })}>
+                  <Select value={formData.classification} onValueChange={(val) => setFormData({ ...formData, classification: val as Poll['classification'] })}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="amenity">Amenity</SelectItem>
@@ -577,7 +585,7 @@ export default function VotingPage() {
                 </div>
                 <div className="grid gap-2">
                   <Label>Tier</Label>
-                  <Select value={formData.tier} onValueChange={(val: any) => setFormData({ ...formData, tier: val })}>
+                  <Select value={formData.tier} onValueChange={(val) => setFormData({ ...formData, tier: val as Poll['tier'] })}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="small">Small (100 votes)</SelectItem>
@@ -589,7 +597,7 @@ export default function VotingPage() {
               </div>
               <div className="grid gap-2">
                 <Label>Poll Type</Label>
-                <Select value={formData.type} onValueChange={(val: any) => setFormData({ ...formData, type: val })}>
+                <Select value={formData.type} onValueChange={(val) => setFormData({ ...formData, type: val as Poll['type'] })}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="yes_no">Yes / No</SelectItem>

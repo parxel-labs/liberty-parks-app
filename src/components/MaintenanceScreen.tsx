@@ -1,7 +1,7 @@
 import { LogIn, LogOut, TreePine } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/useAuth';
 
 export function MaintenanceScreen() {
   const navigate = useNavigate();

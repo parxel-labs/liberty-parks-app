@@ -13,7 +13,7 @@ import { ParkEvent, parks } from '@/data/parkData';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { format, startOfMonth, endOfMonth, eachDayOfInterval, isSameMonth, isSameDay, addMonths, subMonths } from 'date-fns';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/useAuth';
 import { supabase } from '@/supabase-client';
 const categoryColors: Record<string, string> = {
   sports: 'bg-sky/20 text-sky border-sky/30',
@@ -40,7 +40,7 @@ export default function EventCalendarPage() {
     title: '',
     description: '',
     location: '',
-    category: 'sports' as const,
+    category: 'sports' as ParkEvent['category'],
     date: format(new Date(), 'yyyy-MM-dd'),
     startTime: '10:00 AM',
     endTime: '11:00 AM',
@@ -109,8 +109,8 @@ export default function EventCalendarPage() {
           });
           setEventList(parsedEvents);
         }
-      } catch (err: any) {
-        console.error('Error fetching events:', err.message);
+      } catch (err: unknown) {
+        console.error('Error fetching events:', err instanceof Error ? err.message : err);
         toast({
           title: 'Error',
           description: 'Failed to load events.',
@@ -250,10 +250,10 @@ export default function EventCalendarPage() {
         title: 'Success',
         description: 'Event added to calendar!',
       });
-    } catch (err: any) {
+    } catch (err: unknown) {
       toast({
         title: 'Error',
-        description: err.message || 'Failed to add event',
+        description: err instanceof Error ? err.message : 'Failed to add event',
         variant: 'destructive',
       });
     }
@@ -360,7 +360,7 @@ export default function EventCalendarPage() {
                     </div>
                     <div className="grid gap-2">
                       <Label htmlFor="category">Category</Label>
-                      <Select value={newEvent.category} onValueChange={(value: any) => setNewEvent({ ...newEvent, category: value })}>
+                      <Select value={newEvent.category} onValueChange={(value) => setNewEvent({ ...newEvent, category: value as ParkEvent['category'] })}>
                         <SelectTrigger id="category">
                           <SelectValue />
                         </SelectTrigger>
