@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { TreePine, Mail } from 'lucide-react';
 import { CALENDAR_ENABLED } from '@/config/features';
 
