@@ -20,12 +20,12 @@ const Hero = () => {
           alt="Aerial view of Liberty Township parks"
           className="w-full h-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-foreground/40 via-foreground/50 to-foreground/70" />
+        <div className="absolute inset-0 bg-linear-to-b from-foreground/40 via-foreground/50 to-foreground/70" />
       </div>
 
       <div className="container relative py-20 md:py-32">
         <div className="mx-auto max-w-3xl text-center">
-          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-primary-foreground/20 bg-primary-foreground/10 backdrop-blur-sm px-4 py-1.5 text-sm text-primary-foreground">
+          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-primary-foreground/20 bg-primary-foreground/10 backdrop-blur-xs px-4 py-1.5 text-sm text-primary-foreground">
             <TreePine className="h-4 w-4" />
             <span>Liberty Township, in Powell, Ohio</span>
           </div>
@@ -60,7 +60,7 @@ const Hero = () => {
         <div className="mt-16 grid grid-cols-3 gap-4 md:gap-8">
           {stats.map((stat) => (
             <div key={stat.label} className="text-center">
-              <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-primary-foreground/20 backdrop-blur-sm">
+              <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-primary-foreground/20 backdrop-blur-xs">
                 <stat.icon className="h-6 w-6 text-primary-foreground" />
               </div>
               <div className="text-2xl font-bold text-primary-foreground md:text-3xl">{stat.value}</div>

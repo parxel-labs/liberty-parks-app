@@ -414,7 +414,7 @@ const handleSubmit = async (e: React.FormEvent) => {
                     className={cn(
                       'flex items-center gap-3 p-4 rounded-xl border transition-all text-left',
                       selectedCategory === category.id
-                        ? 'border-primary bg-primary/5 shadow-sm'
+                        ? 'border-primary bg-primary/5 shadow-xs'
                         : 'border-border bg-card hover:border-primary/30'
                     )}
                   >

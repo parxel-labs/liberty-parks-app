@@ -75,11 +75,11 @@ const Parks = () => {
                                                 <Trees className="w-12 h-12 text-muted-foreground/50" />
                                             </div>
                                         )}
-                                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                                        <div className="absolute inset-0 bg-linear-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                                     </div>
 
                                     {/* Content */}
-                                    <CardContent className="p-6 flex flex-col flex-grow">
+                                    <CardContent className="p-6 flex flex-col grow">
                                         <h3 className="mb-2 font-heading text-xl font-semibold text-foreground">
                                             {park.name}
                                         </h3>
@@ -88,7 +88,7 @@ const Parks = () => {
                                             <span>{park.address}</span>
                                         </div>
 
-                                        <p className="text-muted-foreground text-sm line-clamp-3 mb-4 flex-grow">
+                                        <p className="text-muted-foreground text-sm line-clamp-3 mb-4 grow">
                                             {park.description}
                                         </p>
 
@@ -135,7 +135,7 @@ const Parks = () => {
                                             className="w-full h-full object-cover"
                                         />
                                     )}
-                                    <div className="absolute inset-0 bg-gradient-to-t from-background/90 to-transparent" />
+                                    <div className="absolute inset-0 bg-linear-to-t from-background/90 to-transparent" />
                                     <button
                                         onClick={closeParkDetails}
                                         className="absolute top-4 right-4 p-2 bg-black/50 hover:bg-black/70 text-white rounded-full transition-colors z-10"

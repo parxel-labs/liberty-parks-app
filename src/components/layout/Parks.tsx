@@ -35,7 +35,7 @@ const parks = [
 
 const FeaturedParks = () => {
   return (
-    <section id="parks" className="py-20 md:py-28 bg-gradient-to-b from-secondary/20 to-background">
+    <section id="parks" className="py-20 md:py-28 bg-linear-to-b from-secondary/20 to-background">
       <div className="container mx-auto px-4">
         {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto mb-16">
@@ -66,7 +66,7 @@ const FeaturedParks = () => {
                   alt={`${park.name} - ${park.acres} acres`}
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-foreground/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                <div className="absolute inset-0 bg-linear-to-t from-foreground/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                 <div className="absolute bottom-4 left-4 right-4 flex items-center gap-2 text-primary-foreground opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                   <MapPin className="w-4 h-4" />
                   <span className="text-sm font-medium">{park.acres} Acres</span>

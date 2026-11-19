@@ -40,7 +40,7 @@ export default function AboutPage() {
   return (
     <Layout>
       {/* Hero Section */}
-      <section className="relative bg-gradient-to-b from-primary/5 to-background py-16 md:py-24">
+      <section className="relative bg-linear-to-b from-primary/5 to-background py-16 md:py-24">
         <div className="container">
           <div className="mx-auto max-w-3xl text-center">
             <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-1.5 text-sm text-primary">
@@ -109,7 +109,7 @@ export default function AboutPage() {
                     className="w-full h-full object-cover"
                   />
                 </div>
-                <div className="aspect-[4/3] rounded-2xl overflow-hidden">
+                <div className="aspect-4/3 rounded-2xl overflow-hidden">
                   <img 
                     src={everyKidsPlayground} 
                     alt="Every Kids Playground" 
@@ -118,7 +118,7 @@ export default function AboutPage() {
                 </div>
               </div>
               <div className="space-y-4 pt-8">
-                <div className="aspect-[4/3] rounded-2xl overflow-hidden">
+                <div className="aspect-4/3 rounded-2xl overflow-hidden">
                   <img 
                     src={libertyParkSign} 
                     alt="Liberty Park Sign" 

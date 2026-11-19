@@ -45,11 +45,11 @@ const Events = () => {
                       <Link to={feature.href}>{feature.cta}</Link>
                     </Button>
                   </div>
-                  <div className={`bg-gradient-to-br ${feature.gradient} rounded-lg h-48`}></div>
+                  <div className={`bg-linear-to-br ${feature.gradient} rounded-lg h-48`}></div>
                 </>
               ) : (
                 <>
-                  <div className={`bg-gradient-to-br ${feature.gradient} rounded-lg h-48`}></div>
+                  <div className={`bg-linear-to-br ${feature.gradient} rounded-lg h-48`}></div>
                   <div>
                     <h3 className="text-2xl font-bold mb-4 text-foreground">
                       {feature.emoji} {feature.title}
