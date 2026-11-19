@@ -498,7 +498,7 @@ export default function MapPage() {
                   className={cn(
                     'w-full text-left p-4 rounded-xl border transition-all',
                     selectedPark.id === park.id
-                      ? 'border-primary bg-primary/5 shadow-sm'
+                      ? 'border-primary bg-primary/5 shadow-xs'
                       : 'border-border bg-card hover:border-primary/30'
                   )}
                 >
@@ -551,7 +551,7 @@ export default function MapPage() {
                         >
                           <div className="relative -translate-x-1/2 -translate-y-1/2 group cursor-pointer w-6 sm:w-8 h-6 sm:h-8">
                             <div className={cn(
-                              "flex h-6 sm:h-8 w-6 sm:w-8 items-center justify-center rounded-full border-2 shadow-sm transition-transform group-hover:scale-110",
+                              "flex h-6 sm:h-8 w-6 sm:w-8 items-center justify-center rounded-full border-2 shadow-xs transition-transform group-hover:scale-110",
                               colorClass
                             )}>
                               <IconComponent className={['baseball', 'basketball', 'tennis', 'cricket', 'volleyball', 'lacrosse', 'soccer', 'handball', 'picnic-area'].includes(amenity.type) ? 'h-4 sm:h-5 w-4 sm:w-5' : 'h-3 sm:h-4 w-3 sm:w-4'} />

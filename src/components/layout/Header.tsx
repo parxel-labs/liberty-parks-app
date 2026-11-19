@@ -61,7 +61,7 @@ export function Header() {
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+    <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur-sm supports-backdrop-filter:bg-background/60">
       <div className="container flex h-16 items-center justify-between">
         {/* Logo */}
         <Link to="/" className="flex items-center gap-2 transition-opacity hover:opacity-80">
@@ -74,7 +74,7 @@ export function Header() {
         </Link>
 
         {/* Desktop Navigation */}
-        <div className="hidden md:flex md:items-center md:gap-2 min-w-0 flex-shrink">
+        <div className="hidden md:flex md:items-center md:gap-2 min-w-0 shrink">
           <nav className="flex items-center flex-wrap" style={{ fontSize: 'clamp(0.65rem, 1.1vw, 0.875rem)' }}>
             {navLinks.map((link) => (
               <Link
