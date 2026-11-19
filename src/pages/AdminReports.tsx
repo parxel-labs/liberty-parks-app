@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { format } from 'date-fns';
 import { ImageOff, Loader2, Pencil, Trash2 } from 'lucide-react';
 import { Layout } from '@/components/layout';

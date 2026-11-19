@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Trees, MapPin, X, ExternalLink } from "lucide-react";
 import { useState, useEffect } from "react";
 import { parks as allParks, Park, amenityInfo, groupAmenitiesByType, getAmenityListLabel, SHELTER_RESERVATION_URL, parkHasReservableShelters } from "@/data/parkData";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router";
 import {
     Dialog,
     DialogContent,
