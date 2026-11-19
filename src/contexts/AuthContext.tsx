@@ -9,6 +9,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const [isAdmin, setIsAdmin] = useState<boolean>(false);
     const [loading, setLoading] = useState(true);
 
+    const checkAdminStatus = async (userId: string) => {
+        if (!supabase) return;
+
+        try {
+            const { data, error } = await supabase
+                .from('profiles')
+                .select('admin')
+                .eq('id', userId)
+                .single();
+
+            if (error) {
+                console.error('Error fetching admin status:', error);
+                setIsAdmin(false);
+            } else {
+                setIsAdmin(data?.admin ?? false);
+            }
+        } catch (err) {
+            console.error('Error fetching admin status:', err);
+            setIsAdmin(false);
+        } finally {
+            setLoading(false);
+        }
+    };
+
     useEffect(() => {
         // Check if supabase client is available
         if (!supabase) {
@@ -56,30 +80,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         return () => subscription.unsubscribe();
     }, []);
-
-    const checkAdminStatus = async (userId: string) => {
-        if (!supabase) return;
-
-        try {
-            const { data, error } = await supabase
-                .from('profiles')
-                .select('admin')
-                .eq('id', userId)
-                .single();
-
-            if (error) {
-                console.error('Error fetching admin status:', error);
-                setIsAdmin(false);
-            } else {
-                setIsAdmin(data?.admin ?? false);
-            }
-        } catch (err) {
-            console.error('Error fetching admin status:', err);
-            setIsAdmin(false);
-        } finally {
-            setLoading(false);
-        }
-    };
 
     const signIn = async (email: string, password: string) => {
         if (supabase) {

@@ -46,7 +46,7 @@ async function prepareReportImage(file: File): Promise<File> {
     throw new Error('Use a JPEG, PNG, WebP, or HEIC photo.');
   }
 
-  let bitmap: ImageBitmap | null = null;
+  let bitmap: ImageBitmap | null;
   try {
     bitmap = await createImageBitmap(file);
   } catch {
