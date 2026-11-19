@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
 import GoogleSignInButton from '@/components/auth/GoogleSignInButton';
+import { isNativeApp } from '@/lib/platform';
 
 export default function SignIn() {
     const [email, setEmail] = useState('');
@@ -97,16 +98,22 @@ export default function SignIn() {
                         </Button>
                     </form>
 
-                    <div className="relative">
-                        <div className="absolute inset-0 flex items-center">
-                            <span className="w-full border-t" />
-                        </div>
-                        <div className="relative flex justify-center text-xs uppercase">
-                            <span className="bg-background px-2 text-muted-foreground">Or continue with</span>
-                        </div>
-                    </div>
+                    {/* Google blocks its web sign-in inside app web views, so the
+                        Android and iOS apps offer email sign-in only. */}
+                    {!isNativeApp() && (
+                        <>
+                            <div className="relative">
+                                <div className="absolute inset-0 flex items-center">
+                                    <span className="w-full border-t" />
+                                </div>
+                                <div className="relative flex justify-center text-xs uppercase">
+                                    <span className="bg-background px-2 text-muted-foreground">Or continue with</span>
+                                </div>
+                            </div>
 
-                    <GoogleSignInButton />
+                            <GoogleSignInButton />
+                        </>
+                    )}
                 </CardContent>
                 <CardFooter className="flex flex-col space-y-2">
                     <div className="text-sm text-center text-muted-foreground">
