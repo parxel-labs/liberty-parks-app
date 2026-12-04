@@ -154,7 +154,7 @@ export default function ReportPage() {
     const { data, error } = await supabase
       .from('reports')
       .select('*')
-      .in('status', ['in_progress', 'resolved'])
+      .eq('status', 'in_progress')
       .order('created_at', { ascending: false });
 
     console.timeEnd('fetchReports'); // End timer
@@ -571,6 +571,9 @@ const handleSubmit = async (e: React.FormEvent) => {
         {/* Recent Reports Section */}
         <div className="mt-12">
           <h2 className="text-2xl font-bold text-foreground mb-6">Recent Reports</h2>
+          {!isLoading && reports.length === 0 && (
+            <p className="text-sm text-muted-foreground">No open reports right now.</p>
+          )}
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {reports.map((report) => {
               const Icon = (() => {
@@ -604,7 +607,7 @@ const handleSubmit = async (e: React.FormEvent) => {
                     )}
                     <div className="flex items-center justify-between">
                       <Badge className={cn('text-xs', statusColors[report.status])}>
-                        {report.status.charAt(0).toUpperCase() + report.status.slice(1)}
+                        {report.status === 'in_progress' ? 'In progress' : report.status.charAt(0).toUpperCase() + report.status.slice(1)}
                       </Badge>
                       <span className="text-xs text-muted-foreground">
                         {format(new Date(report.created_at), 'MMM d')}
