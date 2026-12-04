@@ -173,7 +173,7 @@ export default function PrivacyPolicyPage() {
                 <CardContent className="p-6 space-y-4">
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1">
-                      Parks Administration
+                      Township Administration
                     </p>
                     <a href="mailto:cbuehrer@libertytwp.org" className="text-primary hover:underline text-sm">
                       cbuehrer@libertytwp.org
