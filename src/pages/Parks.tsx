@@ -11,6 +11,7 @@ import {
     DialogContent,
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
+import { EditableText } from '@/components/editor/EditableText';
 
 const Parks = () => {
     const [selectedPark, setSelectedPark] = useState<Park | null>(null);
@@ -46,12 +47,8 @@ const Parks = () => {
                                 <Trees className="w-4 h-4" />
                                 All Parks
                             </div>
-                            <h2 className="mb-4 text-3xl font-bold text-foreground md:text-4xl">
-                                Our Parks
-                            </h2>
-                            <p className="text-muted-foreground text-lg">
-                                Explore all parks in Liberty Township and find your next outdoor destination.
-                            </p>
+                            <EditableText id="parks.title" as="h2" fallback="Our Parks" className="block mb-4 text-3xl font-bold text-foreground md:text-4xl" />
+                            <EditableText id="parks.intro" as="p" multiline fallback="Explore all parks in Liberty Township and find your next outdoor destination." className="text-muted-foreground text-lg" />
                         </div>
 
                         {/* Parks Grid */}

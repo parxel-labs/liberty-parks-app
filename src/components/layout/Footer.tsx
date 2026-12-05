@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import { TreePine, Mail } from 'lucide-react';
 import { CALENDAR_ENABLED } from '@/config/features';
+import { EditableText } from '@/components/editor/EditableText';
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
@@ -19,9 +20,13 @@ export function Footer() {
                 Liberty Township Parks
               </span>
             </Link>
-            <p className="text-sm text-muted-foreground max-w-xs">
-              Discover, explore, and enjoy the beautiful parks of Liberty Township, in Powell, Ohio.
-            </p>
+            <EditableText
+              id="footer.tagline"
+              as="p"
+              multiline
+              fallback="Discover, explore, and enjoy the beautiful parks of Liberty Township, in Powell, Ohio."
+              className="text-sm text-muted-foreground max-w-xs"
+            />
           </div>
 
           {/* Quick Links */}
@@ -82,7 +87,7 @@ export function Footer() {
         {/* Copyright */}
         <div className="mt-8 pt-8 border-t border-border">
           <p className="text-center text-sm text-muted-foreground">
-            © {currentYear} Liberty Township Parks. All rights reserved.
+            © {currentYear} <EditableText id="footer.copyright" fallback="Liberty Township Parks. All rights reserved." />
           </p>
         </div>
       </div>

@@ -15,6 +15,7 @@ import { useAuth } from '@/contexts/useAuth';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
+import { EditableText } from '@/components/editor/EditableText';
 
 
 const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
@@ -380,12 +381,14 @@ const handleSubmit = async (e: React.FormEvent) => {
         {/* Page Header */}
         <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-foreground md:text-4xl mb-2">
-              Report an Issue
-            </h1>
-            <p className="text-muted-foreground">
-              Help us keep our parks safe and beautiful by reporting maintenance issues.
-            </p>
+            <EditableText id="report.title" as="h1" fallback="Report an Issue" className="block text-3xl font-bold text-foreground md:text-4xl mb-2" />
+            <EditableText
+              id="report.intro"
+              as="p"
+              multiline
+              fallback="Help us keep our parks safe and beautiful by reporting maintenance issues."
+              className="text-muted-foreground"
+            />
           </div>
           {isAdmin && (
             <Button variant="outline" onClick={() => navigate('/admin/reports')}>

@@ -14,6 +14,7 @@ import { Badge } from '@/components/ui/badge';
 import { parks, amenityInfo, groupAmenitiesByType, getAmenityListLabel, SHELTER_RESERVATION_URL, parkHasReservableShelters } from '@/data/parkData';
 import { cn } from '@/lib/utils';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { EditableText } from '@/components/editor/EditableText';
 
 
 const amenityFilters = [
@@ -445,12 +446,8 @@ export default function MapPage() {
       <div className="min-h-screen px-5 sm:px-4 md:px-6 py-8 md:py-12 overflow-x-hidden">
         {/* Page Header */}
         <div className="mb-8">
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-2">
-            Interactive Park Map
-          </h1>
-          <p className="text-muted-foreground">
-            Explore park amenities and find what you need for your visit.
-          </p>
+          <EditableText id="map.title" as="h1" fallback="Interactive Park Map" className="block text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-2" />
+          <EditableText id="map.intro" as="p" multiline fallback="Explore park amenities and find what you need for your visit." className="text-muted-foreground" />
         </div>
 
 

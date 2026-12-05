@@ -6,17 +6,22 @@ import Amenities from "@/components/layout/Amenities";
 import CallToAction from "@/components/layout/CallToAction";
 import Parks from "@/components/layout/Parks";
 import {Footer} from "@/components/layout/Footer";
+import { EditableSections } from "@/components/editor/EditableSections";
 
 const Index = () => {
   return (
     <div className="min-h-screen bg-background">
       <Header />
       <main>
-        <Hero />
-        <FeaturedParks />
-        <Parks />
-        
-        <CallToAction />
+        <EditableSections
+          page="home"
+          sections={[
+            { id: "hero", label: "Hero", element: <Hero /> },
+            { id: "features", label: "Site features", element: <FeaturedParks /> },
+            { id: "parks", label: "Featured parks", element: <Parks /> },
+            { id: "cta", label: "Call to action", element: <CallToAction /> },
+          ]}
+        />
       </main>
       <Footer />
     </div>
