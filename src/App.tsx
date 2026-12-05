@@ -2,8 +2,10 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { useEffect } from "react";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { Loader2 } from "lucide-react";
+import { IN_APP_REPORTS, PARK_ISSUE_URL } from "@/config/features";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { useAuth } from "@/contexts/useAuth";
 import { AppSettingsProvider } from "@/contexts/AppSettingsContext";
@@ -27,6 +29,17 @@ import PrivacyPolicy from "./pages/PrivacyPolicy";
 import TermsOfService from "./pages/TermsOfService";
 
 const queryClient = new QueryClient();
+
+function ReportRoute() {
+  useEffect(() => {
+    if (!IN_APP_REPORTS) {
+      window.location.replace(PARK_ISSUE_URL);
+    }
+  }, []);
+
+  if (!IN_APP_REPORTS) return null;
+  return <Report />;
+}
 
 function AppRoutes() {
   const { isAdmin, loading: authLoading } = useAuth();
@@ -53,7 +66,7 @@ function AppRoutes() {
       <Route path="/parks" element={<Parks />} />
       <Route path="/map" element={<Map />} />
       <Route path="/calendar" element={<Calendar />} />
-      <Route path="/report" element={<Report />} />
+      <Route path="/report" element={<ReportRoute />} />
       <Route path="/voting" element={<Voting />} />
       <Route path="/announcements" element={<Announcements />} />
       <Route path="/admin/reports" element={<AdminReports />} />

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { PARK_SELECTOR_ENABLED } from '@/config/features';
+import { IN_APP_REPORTS, PARK_ISSUE_URL, PARK_SELECTOR_ENABLED } from '@/config/features';
 
 const amenities = [
   {
@@ -26,7 +26,8 @@ const amenities = [
     emoji: '⚠️',
     title: 'Park Watch',
     description: 'Report issues like broken equipment, maintenance problems, or safety concerns. Help park rangers keep our parks safe and clean by quickly notifying them of any problems you notice.',
-    href: '/report',
+    href: IN_APP_REPORTS ? '/report' : PARK_ISSUE_URL,
+    external: !IN_APP_REPORTS,
     buttonText: 'Report Issue',
     gradient: 'from-red/20 to-primary/20',
     reverse: false,
@@ -51,7 +52,13 @@ const Amenities = () => {
                     </h3>
                     <p className="text-muted-foreground mb-4">{amenity.description}</p>
                     <Button asChild variant="outline">
-                      <Link to={amenity.href}>{amenity.buttonText}</Link>
+                      {'external' in amenity && amenity.external ? (
+                        <a href={amenity.href} target="_blank" rel="noopener noreferrer">
+                          {amenity.buttonText}
+                        </a>
+                      ) : (
+                        <Link to={amenity.href}>{amenity.buttonText}</Link>
+                      )}
                     </Button>
                   </div>
                   <div className={`bg-gradient-to-br ${amenity.gradient} rounded-lg h-48`}></div>
@@ -65,7 +72,13 @@ const Amenities = () => {
                     </h3>
                     <p className="text-muted-foreground mb-4">{amenity.description}</p>
                     <Button asChild variant="outline">
-                      <Link to={amenity.href}>{amenity.buttonText}</Link>
+                      {'external' in amenity && amenity.external ? (
+                        <a href={amenity.href} target="_blank" rel="noopener noreferrer">
+                          {amenity.buttonText}
+                        </a>
+                      ) : (
+                        <Link to={amenity.href}>{amenity.buttonText}</Link>
+                      )}
                     </Button>
                   </div>
                 </>

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { TreePine, Mail } from 'lucide-react';
-import { CALENDAR_ENABLED } from '@/config/features';
+import { CALENDAR_ENABLED, IN_APP_REPORTS, PARK_ISSUE_URL } from '@/config/features';
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
@@ -40,9 +40,20 @@ export function Footer() {
                   Announcements
                 </Link>
               )}
-              <Link to="/report" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-                Report an Issue
-              </Link>
+              {IN_APP_REPORTS ? (
+                <Link to="/report" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+                  Report an Issue
+                </Link>
+              ) : (
+                <a
+                  href={PARK_ISSUE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  Report an Issue
+                </a>
+              )}
               <Link to="/about" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
                 About Us
               </Link>
