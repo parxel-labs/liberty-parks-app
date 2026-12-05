@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import { ArrowRight, Map, Calendar, Vote, AlertCircle, Megaphone } from 'lucide-react';
 import { FaMagnifyingGlass } from 'react-icons/fa6';
-import { CALENDAR_ENABLED, PARK_SELECTOR_ENABLED } from '@/config/features';
+import { CALENDAR_ENABLED, IN_APP_REPORTS, PARK_ISSUE_URL, PARK_SELECTOR_ENABLED } from '@/config/features';
 import { EditableText } from '@/components/editor/EditableText';
 
 const features = [
@@ -48,7 +48,8 @@ const features = [
     title: 'Park Watch',
     description: 'Report park issues and help keep our community spaces safe and clean.',
     color: 'bg-red-200 text-red-600',
-    href: '/report',
+    href: IN_APP_REPORTS ? '/report' : PARK_ISSUE_URL,
+    external: !IN_APP_REPORTS,
   },
 ].filter((feature) => {
   if (feature.requiresCalendar) return CALENDAR_ENABLED;
@@ -73,34 +74,56 @@ const FeaturedParks = () => {
         </div>
 
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-          {features.map((feature, index) => (
-            <Link
-              key={feature.title}
-              to={feature.href}
-              className="group relative rounded-2xl border border-border bg-card p-6 transition-all hover:border-primary/30 hover:shadow-lg hover:scale-105 animate-fade-in"
-              style={{ animationDelay: `${index * 100}ms` }}
-            >
-              <div className={`mb-4 inline-flex h-12 w-12 items-center justify-center rounded-xl ${feature.color}`}>
-                <feature.icon className="h-6 w-6" />
-              </div>
-              <EditableText
-                id={`home.features.${feature.href.slice(1)}.title`}
-                as="h3"
-                fallback={feature.title}
-                className="mb-2 block font-heading text-lg font-semibold text-foreground"
-              />
-              <EditableText
-                id={`home.features.${feature.href.slice(1)}.description`}
-                as="p"
-                multiline
-                fallback={feature.description}
-                className="text-sm text-muted-foreground leading-relaxed"
-              />
-              <div className="mt-4 flex items-center gap-2 text-sm text-primary opacity-0 transition-opacity group-hover:opacity-100">
-                Explore <ArrowRight className="h-4 w-4" />
-              </div>
-            </Link>
-          ))}
+          {features.map((feature, index) => {
+            const className =
+              'group relative rounded-2xl border border-border bg-card p-6 transition-all hover:border-primary/30 hover:shadow-lg hover:scale-105 animate-fade-in';
+            const style = { animationDelay: `${index * 100}ms` };
+            const textKey = feature.href.startsWith('/') ? feature.href.slice(1) : 'report';
+            const body = (
+              <>
+                <div className={`mb-4 inline-flex h-12 w-12 items-center justify-center rounded-xl ${feature.color}`}>
+                  <feature.icon className="h-6 w-6" />
+                </div>
+                <EditableText
+                  id={`home.features.${textKey}.title`}
+                  as="h3"
+                  fallback={feature.title}
+                  className="mb-2 block font-heading text-lg font-semibold text-foreground"
+                />
+                <EditableText
+                  id={`home.features.${textKey}.description`}
+                  as="p"
+                  multiline
+                  fallback={feature.description}
+                  className="text-sm text-muted-foreground leading-relaxed"
+                />
+                <div className="mt-4 flex items-center gap-2 text-sm text-primary opacity-0 transition-opacity group-hover:opacity-100">
+                  Explore <ArrowRight className="h-4 w-4" />
+                </div>
+              </>
+            );
+
+            if ('external' in feature && feature.external) {
+              return (
+                <a
+                  key={feature.title}
+                  href={feature.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={className}
+                  style={style}
+                >
+                  {body}
+                </a>
+              );
+            }
+
+            return (
+              <Link key={feature.title} to={feature.href} className={className} style={style}>
+                {body}
+              </Link>
+            );
+          })}
         </div>
       </div>
     </section>

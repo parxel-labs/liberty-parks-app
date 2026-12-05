@@ -16,7 +16,7 @@ import { useAuth } from '@/contexts/useAuth';
 import { useAppSettings } from '@/contexts/useAppSettings';
 import { cn } from '@/lib/utils';
 import { DeleteAccountDialog } from '@/components/auth/DeleteAccountDialog';
-import { CALENDAR_ENABLED, PARK_SELECTOR_ENABLED } from '@/config/features';
+import { CALENDAR_ENABLED, IN_APP_REPORTS, PARK_ISSUE_URL, PARK_SELECTOR_ENABLED } from '@/config/features';
 import { EditableText } from '@/components/editor/EditableText';
 
 /** Key for a nav label: "/" → "nav.home", "/ai-helper" → "nav.ai-helper". */
@@ -30,7 +30,11 @@ const navLinks = [
   { href: '/voting', label: 'Voting' },
   { href: '/announcements', label: 'Announcements' },
   { href: '/ai-helper', label: 'Park Selector', requiresParkSelector: true },
-  { href: '/report', label: 'Share a Concern' },
+  {
+    href: IN_APP_REPORTS ? '/report' : PARK_ISSUE_URL,
+    label: 'Share a Concern',
+    external: !IN_APP_REPORTS,
+  },
   { href: '/about', label: 'About' },
 ].filter((link) => {
   if (link.requiresCalendar && !CALENDAR_ENABLED) return false;
@@ -80,20 +84,32 @@ export function Header() {
         {/* Desktop Navigation */}
         <div className="hidden md:flex md:items-center md:gap-2 min-w-0 shrink">
           <nav className="flex items-center flex-wrap" style={{ fontSize: 'clamp(0.65rem, 1.1vw, 0.875rem)' }}>
-            {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                to={link.href}
-                className={cn(
-                  'px-2 py-1.5 font-medium transition-colors rounded-md whitespace-nowrap',
-                  location.pathname === link.href
-                    ? 'text-primary bg-primary/10'
-                    : 'text-muted-foreground hover:text-foreground hover:bg-muted'
-                )}
-              >
-                <EditableText id={navKey(link.href)} fallback={link.label} />
-              </Link>
-            ))}
+            {navLinks.map((link) =>
+              'external' in link && link.external ? (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-2 py-1.5 font-medium transition-colors rounded-md whitespace-nowrap text-muted-foreground hover:text-foreground hover:bg-muted"
+                >
+                  <EditableText id="nav.report" fallback={link.label} />
+                </a>
+              ) : (
+                <Link
+                  key={link.href}
+                  to={link.href}
+                  className={cn(
+                    'px-2 py-1.5 font-medium transition-colors rounded-md whitespace-nowrap',
+                    location.pathname === link.href
+                      ? 'text-primary bg-primary/10'
+                      : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+                  )}
+                >
+                  <EditableText id={navKey(link.href)} fallback={link.label} />
+                </Link>
+              )
+            )}
           </nav>
 
           {!loading && (
@@ -168,21 +184,34 @@ export function Header() {
       {isMenuOpen && (
         <nav className="border-t border-border bg-background md:hidden">
           <div className="container py-4">
-            {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                to={link.href}
-                onClick={() => setIsMenuOpen(false)}
-                className={cn(
-                  'block py-3 text-base font-medium transition-colors',
-                  location.pathname === link.href
-                    ? 'text-primary'
-                    : 'text-muted-foreground hover:text-foreground'
-                )}
-              >
-                <EditableText id={navKey(link.href)} fallback={link.label} />
-              </Link>
-            ))}
+            {navLinks.map((link) =>
+              'external' in link && link.external ? (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setIsMenuOpen(false)}
+                  className="block py-3 text-base font-medium transition-colors text-muted-foreground hover:text-foreground"
+                >
+                  <EditableText id="nav.report" fallback={link.label} />
+                </a>
+              ) : (
+                <Link
+                  key={link.href}
+                  to={link.href}
+                  onClick={() => setIsMenuOpen(false)}
+                  className={cn(
+                    'block py-3 text-base font-medium transition-colors',
+                    location.pathname === link.href
+                      ? 'text-primary'
+                      : 'text-muted-foreground hover:text-foreground'
+                  )}
+                >
+                  <EditableText id={navKey(link.href)} fallback={link.label} />
+                </Link>
+              )
+            )}
 
             {!loading && (
               <>

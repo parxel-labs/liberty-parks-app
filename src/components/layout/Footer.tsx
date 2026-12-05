@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import { TreePine, Mail } from 'lucide-react';
 import { TOWNSHIP_ADMINISTRATION_EMAIL } from '@/config/contacts';
-import { CALENDAR_ENABLED } from '@/config/features';
+import { CALENDAR_ENABLED, IN_APP_REPORTS, PARK_ISSUE_URL } from '@/config/features';
 import { EditableText } from '@/components/editor/EditableText';
 import { useSiteContent } from '@/contexts/useSiteContent';
 
@@ -48,9 +48,20 @@ export function Footer() {
                   <EditableText id="footer.link.announcements" fallback="Announcements" />
                 </Link>
               )}
-              <Link to="/report" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-                <EditableText id="footer.link.report" fallback="Report an Issue" />
-              </Link>
+              {IN_APP_REPORTS ? (
+                <Link to="/report" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+                  <EditableText id="footer.link.report" fallback="Report an Issue" />
+                </Link>
+              ) : (
+                <a
+                  href={PARK_ISSUE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  <EditableText id="footer.link.report" fallback="Report an Issue" />
+                </a>
+              )}
               <Link to="/about" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
                 <EditableText id="footer.link.about" fallback="About Us" />
               </Link>
