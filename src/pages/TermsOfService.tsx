@@ -1,4 +1,5 @@
 import { FileText, UserCheck, AlertTriangle, Ban, Scale, RefreshCw, Mail } from 'lucide-react';
+import { TOWNSHIP_ADMINISTRATION_EMAIL } from '@/config/contacts';
 import { Layout } from '@/components/layout';
 import { Card, CardContent } from '@/components/ui/card';
 import { EditableText } from '@/components/editor/EditableText';
@@ -174,7 +175,7 @@ export default function TermsOfServicePage() {
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
                   <Mail className="h-5 w-5 text-primary" />
                 </div>
-                <EditableText id="terms.contact.title" as="h2" fallback="Questions?" className="block text-2xl font-bold text-foreground" />
+                <EditableText id="terms.contact.title" as="h2" fallback="Contact Us" className="block text-2xl font-bold text-foreground" />
               </div>
               <p className="text-muted-foreground text-sm leading-relaxed mb-6">
                 <EditableText id="terms.contact.intro" multiline fallback={'If you have any questions about these Terms of Service, please contact us:'} />
@@ -185,22 +186,9 @@ export default function TermsOfServicePage() {
                     <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1">
                       <EditableText id="legal.contact.admin-label" fallback="Township Administration" />
                     </p>
-                    <a href={`mailto:${get('legal.contact.email-1', 'cbuehrer@libertytwp.org')}`} className="text-primary hover:underline text-sm">
-                      <EditableText id="legal.contact.email-1" fallback="cbuehrer@libertytwp.org" />
+                    <a href={`mailto:${get('legal.contact.email-1', TOWNSHIP_ADMINISTRATION_EMAIL)}`} className="text-primary hover:underline text-sm">
+                      <EditableText id="legal.contact.email-1" fallback={TOWNSHIP_ADMINISTRATION_EMAIL} />
                     </a>
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1">
-                      <EditableText id="legal.contact.support-label" fallback="App Support" />
-                    </p>
-                    <div className="flex flex-col gap-1">
-                      <a href={`mailto:${get('legal.contact.email-2', 'rishabsr25@gmail.com')}`} className="text-primary hover:underline text-sm">
-                        <EditableText id="legal.contact.email-2" fallback="rishabsr25@gmail.com" />
-                      </a>
-                      <a href={`mailto:${get('legal.contact.email-3', 'nelthejan@gmail.com')}`} className="text-primary hover:underline text-sm">
-                        <EditableText id="legal.contact.email-3" fallback="nelthejan@gmail.com" />
-                      </a>
-                    </div>
                   </div>
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1">
