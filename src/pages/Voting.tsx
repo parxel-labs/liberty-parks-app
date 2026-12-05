@@ -384,7 +384,7 @@ export default function VotingPage() {
         <div className="grid gap-6">
           {polls.length === 0 && (
             <div className="text-center py-12 border rounded-lg bg-muted/20">
-              <p className="text-muted-foreground">No active polls at the moment.</p>
+              <p className="text-muted-foreground"><EditableText id="voting.none" fallback="No active polls at the moment." /></p>
             </div>
           )}
 

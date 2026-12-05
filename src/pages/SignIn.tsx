@@ -9,6 +9,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
 import GoogleSignInButton from '@/components/auth/GoogleSignInButton';
 import { isNativeApp } from '@/lib/platform';
+import { EditableText } from '@/components/editor/EditableText';
 
 export default function SignIn() {
     const [email, setEmail] = useState('');
@@ -55,9 +56,9 @@ export default function SignIn() {
         <div className="min-h-screen flex items-center justify-center bg-linear-to-br from-primary/10 via-background to-accent/10 p-4">
             <Card className="w-full max-w-md">
                 <CardHeader className="space-y-1">
-                    <CardTitle className="text-2xl font-bold text-center">Sign In</CardTitle>
+                    <CardTitle className="text-2xl font-bold text-center"><EditableText id="signin.title" fallback="Sign In" /></CardTitle>
                     <CardDescription className="text-center">
-                        Sign in to your Liberty Parks account
+                        <EditableText id="signin.intro" fallback="Sign in to your Liberty Parks account" />
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">

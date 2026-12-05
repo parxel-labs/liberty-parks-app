@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { ReactNode, useRef, useState } from 'react';
 import { ImageIcon, Loader2, RotateCcw } from 'lucide-react';
 import { useSiteContent } from '@/contexts/useSiteContent';
 import { useToast } from '@/hooks/use-toast';
@@ -24,6 +24,8 @@ interface EditableImageProps {
   loading?: 'eager' | 'lazy';
   /** Where the "Replace photo" button sits. The parent must be positioned. */
   buttonClassName?: string;
+  /** Shown instead of the photo when there is none. */
+  placeholder?: ReactNode;
 }
 
 /**
@@ -37,6 +39,7 @@ export function EditableImage({
   className,
   loading,
   buttonClassName = 'bottom-4 right-4',
+  placeholder = null,
 }: EditableImageProps) {
   const { get, mode, saveDraft, hasDraft } = useSiteContent();
   const { toast } = useToast();
@@ -74,12 +77,16 @@ export function EditableImage({
 
   return (
     <>
-      <img
-        src={src}
-        alt={alt}
-        loading={loading}
-        className={cn(className, mode === 'edit' && hasDraft(id) && 'ring-4 ring-inset ring-amber-500')}
-      />
+      {src ? (
+        <img
+          src={src}
+          alt={alt}
+          loading={loading}
+          className={cn(className, mode === 'edit' && hasDraft(id) && 'ring-4 ring-inset ring-amber-500')}
+        />
+      ) : (
+        placeholder
+      )}
       {mode === 'edit' && (
         <div className={cn('absolute z-30 flex gap-2', buttonClassName)}>
           <button
@@ -93,7 +100,7 @@ export function EditableImage({
             className="inline-flex items-center gap-1.5 rounded-full bg-background/95 px-3 py-1.5 text-xs font-medium text-foreground shadow-md ring-1 ring-border hover:bg-background"
           >
             {uploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ImageIcon className="h-3.5 w-3.5" />}
-            {uploading ? 'Uploading…' : 'Replace photo'}
+            {uploading ? 'Uploading…' : src ? 'Replace photo' : 'Add photo'}
           </button>
           {changed && !uploading && (
             <button

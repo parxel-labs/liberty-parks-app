@@ -25,27 +25,77 @@ const MAX_LENGTH = 5000;
  * plain text. Edits are stored as plain text, never HTML.
  */
 export function EditableText({ id, fallback, as = 'span', className, multiline = false }: EditableTextProps) {
-  const { get, mode } = useSiteContent();
+  const { get, mode, saveDraft, hasDraft } = useSiteContent();
   const value = get(id, fallback);
   const classes = cn(multiline && 'whitespace-pre-line', className);
 
   if (mode !== 'edit') {
     return createElement(as, { className: classes }, value);
   }
-  return <EditingText id={id} fallback={fallback} value={value} as={as} className={classes} multiline={multiline} />;
+  return (
+    <EditingText
+      value={value}
+      original={fallback}
+      changed={hasDraft(id)}
+      onSave={(text) => saveDraft(id, text === fallback ? null : text)}
+      onReset={() => saveDraft(id, null)}
+      as={as}
+      className={classes}
+      multiline={multiline}
+    />
+  );
+}
+
+interface EditableFieldProps {
+  value: string;
+  /** Save the new text. Return false if it failed. */
+  onSave: (text: string) => Promise<boolean>;
+  /** Marks the field as having an unpublished change. */
+  changed?: boolean;
+  as?: TextTag;
+  className?: string;
+  multiline?: boolean;
+  /** Allow saving an empty value. */
+  allowEmpty?: boolean;
+}
+
+/**
+ * Like EditableText, but for a value stored somewhere else, such as a
+ * park's name in the parks data.
+ */
+export function EditableField({ value, onSave, changed = false, as = 'span', className, multiline = false, allowEmpty = false }: EditableFieldProps) {
+  const { mode } = useSiteContent();
+  const classes = cn(multiline && 'whitespace-pre-line', className);
+  if (mode !== 'edit') {
+    return createElement(as, { className: classes }, value);
+  }
+  return (
+    <EditingText
+      value={value}
+      changed={changed}
+      onSave={onSave}
+      as={as}
+      className={classes}
+      multiline={multiline}
+      allowEmpty={allowEmpty}
+    />
+  );
 }
 
 interface EditingTextProps {
-  id: string;
-  fallback: string;
   value: string;
+  /** The text in the code; enables "Reset to original". */
+  original?: string;
+  changed: boolean;
+  onSave: (text: string) => Promise<boolean>;
+  onReset?: () => Promise<boolean>;
   as: TextTag;
   className?: string;
   multiline: boolean;
+  allowEmpty?: boolean;
 }
 
-function EditingText({ id, fallback, value, as, className, multiline }: EditingTextProps) {
-  const { saveDraft, hasDraft } = useSiteContent();
+function EditingText({ value, original, changed: hasChange, onSave, onReset, as, className, multiline, allowEmpty = false }: EditingTextProps) {
   const { toast } = useToast();
   const ref = useRef<HTMLElement | null>(null);
   const [focused, setFocused] = useState(false);
@@ -78,7 +128,7 @@ function EditingText({ id, fallback, value, as, className, multiline }: EditingT
     const raw = el.innerText.replace(/\u00a0/g, ' ');
     const text = (multiline ? raw.replace(/\n{3,}/g, '\n\n') : raw.replace(/\s*\n\s*/g, ' ')).trim();
 
-    if (!text) {
+    if (!text && !allowEmpty) {
       el.textContent = value;
       toast({ title: "Text can't be empty", description: 'To remove a whole section, hide it instead.', variant: 'destructive' });
       return;
@@ -90,7 +140,7 @@ function EditingText({ id, fallback, value, as, className, multiline }: EditingT
     }
     if (text === value) return;
 
-    const ok = await saveDraft(id, text === fallback ? null : text);
+    const ok = await onSave(text);
     if (!ok) {
       el.textContent = value;
       toast({ title: 'Could not save', description: 'Check your connection and try again.', variant: 'destructive' });
@@ -98,13 +148,14 @@ function EditingText({ id, fallback, value, as, className, multiline }: EditingT
   };
 
   const resetToOriginal = async () => {
-    if (ref.current) ref.current.textContent = fallback;
+    if (!onReset || original === undefined) return;
+    if (ref.current) ref.current.textContent = original;
     ref.current?.blur();
-    const ok = await saveDraft(id, null);
+    const ok = await onReset();
     if (!ok) toast({ title: 'Could not save', variant: 'destructive' });
   };
 
-  const changed = value !== fallback;
+  const changed = original !== undefined && value !== original;
 
   return (
     <>
@@ -113,7 +164,7 @@ function EditingText({ id, fallback, value, as, className, multiline }: EditingT
         className: cn(
           className,
           'cursor-text rounded-sm outline-dashed outline-1 outline-offset-4 transition-[outline-color]',
-          hasDraft(id) ? 'outline-amber-500' : 'outline-sky-500/70',
+          hasChange ? 'outline-amber-500' : 'outline-sky-500/70',
           'hover:outline-2 focus:outline-solid focus:outline-2 focus:outline-sky-500',
         ),
         contentEditable: 'plaintext-only',

@@ -78,11 +78,7 @@ export function SiteContentProvider({ children }: { children: ReactNode }) {
   }, [loadPublished]);
 
   useEffect(() => {
-    if (isEditor) {
-      void loadDrafts();
-    } else {
-      setDrafts({});
-    }
+    if (isEditor) void loadDrafts();
   }, [isEditor, loadDrafts]);
 
   const showDrafts = isEditor && mode !== 'off';
@@ -97,7 +93,8 @@ export function SiteContentProvider({ children }: { children: ReactNode }) {
     [showDrafts, drafts, published],
   );
 
-  const hasDraft = useCallback((key: string) => key in drafts, [drafts]);
+  // Drafts only count for admins (they stay loaded briefly after signing out).
+  const hasDraft = useCallback((key: string) => isEditor && key in drafts, [isEditor, drafts]);
 
   const discardDraft = useCallback(async (key: string) => {
     if (!supabase) return false;
@@ -186,7 +183,7 @@ export function SiteContentProvider({ children }: { children: ReactNode }) {
       hasDraft,
       saveDraft,
       discardDraft,
-      draftCount: Object.keys(drafts).length,
+      draftCount: isEditor ? Object.keys(drafts).length : 0,
       discardAll,
       publish,
       loadHistory,

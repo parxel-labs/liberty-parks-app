@@ -1,6 +1,13 @@
 import { useState } from 'react';
 import { formatDistanceToNow } from 'date-fns';
-import { Eye, History, Loader2, Pencil, Undo2, Upload, X } from 'lucide-react';
+import { ChevronDown, Eye, FileText, History, Loader2, Pencil, Undo2, Upload, X } from 'lucide-react';
+import { useLocation, useNavigate } from 'react-router';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
 import {
   AlertDialog,
@@ -17,6 +24,22 @@ import { useSiteContent } from '@/contexts/useSiteContent';
 import type { SiteContentHistoryEntry } from '@/contexts/site-content-context';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+
+/** Pages admins can jump to while editing (links edit their text instead). */
+const PAGES = [
+  { path: '/', label: 'Home' },
+  { path: '/parks', label: 'Our Parks' },
+  { path: '/map', label: 'Map' },
+  { path: '/calendar', label: 'Calendar' },
+  { path: '/voting', label: 'Voting' },
+  { path: '/announcements', label: 'Announcements' },
+  { path: '/report', label: 'Share a Concern' },
+  { path: '/about', label: 'About' },
+  { path: '/privacy-policy', label: 'Privacy Policy' },
+  { path: '/terms-of-service', label: 'Terms of Service' },
+  { path: '/signin', label: 'Sign In' },
+  { path: '/signup', label: 'Sign Up' },
+];
 
 /** "home.hero.title" → "Home › Hero › Title" */
 function describeKey(key: string) {
@@ -37,6 +60,9 @@ function describeValue(key: string, value: string | null) {
 export function EditorBar() {
   const { isEditor, mode, setMode, draftCount, discardAll, publish, loadHistory, undoChange } = useSiteContent();
   const { toast } = useToast();
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const currentPage = PAGES.find((p) => p.path === pathname)?.label ?? 'Page';
   const [publishing, setPublishing] = useState(false);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
@@ -114,8 +140,24 @@ export function EditorBar() {
                 </button>
               ))}
             </div>
-            <span className={cn('hidden px-2 text-xs sm:inline', draftCount ? 'text-amber-600' : 'text-muted-foreground')}>
-              {draftCount ? changesLabel : 'No unpublished changes'}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button size="sm" variant="ghost" className="rounded-full" aria-label="Go to page">
+                  <FileText className="h-4 w-4" />
+                  <span className="hidden max-w-28 truncate lg:inline">{currentPage}</span>
+                  <ChevronDown className="h-3.5 w-3.5" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent side="top" align="center" className="z-70">
+                {PAGES.map((page) => (
+                  <DropdownMenuItem key={page.path} onSelect={() => navigate(page.path)}>
+                    {page.label}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+            <span className={cn('hidden whitespace-nowrap px-2 text-xs xl:inline', draftCount ? 'text-amber-600' : 'text-muted-foreground')}>
+              {draftCount ? changesLabel : 'No changes yet'}
             </span>
             <Button size="sm" variant="ghost" className="rounded-full" onClick={openHistory} aria-label="History">
               <History className="h-4 w-4" />

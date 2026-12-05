@@ -368,7 +368,7 @@ export default function Announcements() {
         {!loading && announcements.length === 0 && (
           <div className="text-center py-12 text-muted-foreground">
             <Info className="h-12 w-12 mx-auto mb-4 opacity-20" />
-            <p>No announcements at this time.</p>
+            <p><EditableText id="announcements.none" fallback="No announcements at this time." /></p>
           </div>
         )}
 
