@@ -8,7 +8,7 @@ A comprehensive digital platform connecting 35,000+ residents to Liberty Townshi
 
 ## 📖 About
 
-The Liberty Township Parks App was born from a real community need: reducing conflicts between park users while increasing engagement with Liberty Township's 7 beautiful parks. What started as a solution to help coordinate cross-country runners and dog walkers at Liberty Park has evolved into a comprehensive platform serving multiple townships.
+The Liberty Township Parks App was born from a real community need: reducing conflicts between park users while increasing engagement with Liberty Township's 7 beautiful parks. What started as a way to help coordinate cross-country runners and dog walkers at Liberty Park is a student project for Liberty Township. Two Olentangy Liberty High School students built it, and the Liberty Township trustees back it.
 
 ### The Problem We're Solving
 
@@ -144,7 +144,7 @@ Edge function secrets:
 - [x] Privacy policy page and full legal documentation
 
 **Official Recognition**
-- [x] Officially adopted by Liberty Township government
+- [x] Backed by the Liberty Township trustees
 - [x] Featured on Liberty Township's official Facebook page
 - [x] Supported by Township Administrator Cathy Buehrer and Parks Supervisor Michael Landon
 - [x] Serving 35,000+ Liberty Township residents
@@ -192,22 +192,22 @@ Edge function secrets:
 
 **Regional Expansion**
 - [ ] Expansion conversations initiated with Delaware Township and City of Powell
-- [ ] White-label architecture allowing full rebranding and customization for each new municipality
-- [ ] Shared infrastructure model to reduce onboarding cost for neighboring communities
+- [ ] A separate copy for a neighboring community, using that community's name and parks
+- [ ] Each community keeps its own copy of the app
 
 **Long Term Vision**
 - [ ] Scale to serve all of northern Franklin County and Delaware County
-- [ ] Establish a replicable model for civic tech parks apps across Ohio
+- [ ] Let other Ohio communities copy the app for their own parks
 - [ ] Open source core architecture for other communities to build on
 
 ---
 
 ## 🤝 Contributing
 
-This project is currently maintained by Rishab Sriram and Thejan Nelahonne as part of a partnership with Liberty Township. 
+This project is maintained by Rishab Sriram and Thejan Nelahonne, two Olentangy Liberty High School students. Liberty Parks is a student project backed by the Liberty Township trustees.
 
 ### Repository Status
-This is a closed-source project developed specifically for Liberty Township. **We do not accept pull requests or external code contributions.** The codebase is maintained exclusively by the core team.
+This is a closed-source student project. **We do not accept pull requests or external code contributions.** The two students who built it maintain the codebase.
 
 ### Reporting Issues
 - Use the Park Watch feature within the app for park-related issues
@@ -217,13 +217,7 @@ This is a closed-source project developed specifically for Liberty Township. **W
 
 ## 📄 License
 
-This project is proprietary software developed for Liberty Township, in Powell, Ohio. All rights reserved.
-
-For licensing inquiries, contact:
-
-rishabsr25@gmail.com
-
-nelthejan@gmail.com
+Liberty Parks is a student project built by two Olentangy Liberty High School students and backed by the Liberty Township trustees. All rights reserved.
 
 ---
 
@@ -239,13 +233,10 @@ nelthejan@gmail.com
 
 ## 📞 Contact
 
-**CTO:** Rishab Sriram  
-**Email:** rishabsr25@gmail.com  
+**Students:** Rishab Sriram and Thejan Nelahonne
 **School:** Olentangy Liberty High School, Class of 2027
 
-**CFO:** Thejan Nelahonne
-**Email:** nelthejan@gmail.com  
-**School:** Olentangy Liberty High School, Class of 2027
+Questions about how the site was built: rishabsr25@gmail.com and nelthejan@gmail.com
 
 
 **Township Contact:**  
@@ -279,7 +270,7 @@ The app aligns directly with the **Liberty 2040 Comprehensive Plan** goals for:
 
 ## 💰 Sustainability
 
-**Development:** Free (student-led project)  
+**Development:** Free (a student project by two Olentangy Liberty High School students)  
 **Annual Costs:** $900-1,500 (hosting, cloud services)  
 **Maintenance:** Free for 1.5 years (through graduation)
 
@@ -287,7 +278,6 @@ The app aligns directly with the **Liberty 2040 Comprehensive Plan** goals for:
 - Local business sponsorships
 - Event listings
 - Donations
-- White-label licensing to other townships
 
 ---
 
@@ -311,6 +301,6 @@ The app aligns directly with the **Liberty 2040 Comprehensive Plan** goals for:
 
 ---
 
-**Built with ❤️ for Liberty Township by Rishab Sriram and Thejan Nelahonne**
+**Liberty Parks is a student project built by two Olentangy Liberty High School students, Rishab Sriram and Thejan Nelahonne, and backed by the Liberty Township trustees.**
 
 *Making parks more accessible, one feature at a time.*
