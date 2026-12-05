@@ -36,14 +36,11 @@ create index if not exists site_content_history_published_at_idx
   on public.site_content_history (published_at desc);
 
 alter table public.site_content enable row level security;
-
 alter table public.site_content_drafts enable row level security;
-
 alter table public.site_content_history enable row level security;
 
 -- Published content: everyone reads, nobody writes directly.
 drop policy if exists "Anyone can read site content" on public.site_content;
-
 create policy "Anyone can read site content"
 on public.site_content
 for select
@@ -54,7 +51,6 @@ revoke insert, update, delete, truncate on table public.site_content from anon, 
 
 -- Drafts: admins only.
 drop policy if exists "Admins manage site content drafts" on public.site_content_drafts;
-
 create policy "Admins manage site content drafts"
 on public.site_content_drafts
 for all
@@ -63,12 +59,10 @@ using (public.is_staff())
 with check (public.is_staff());
 
 revoke all on table public.site_content_drafts from anon;
-
 revoke truncate on table public.site_content_drafts from authenticated;
 
 -- History: admins read; rows are only written by publish_site_content().
 drop policy if exists "Admins read site content history" on public.site_content_history;
-
 create policy "Admins read site content history"
 on public.site_content_history
 for select
@@ -76,7 +70,6 @@ to authenticated
 using (public.is_staff());
 
 revoke all on table public.site_content_history from anon;
-
 revoke insert, update, delete, truncate on table public.site_content_history from authenticated;
 
 -- Publish every draft at once. Returns how many changes were published.
@@ -129,7 +122,6 @@ end;
 $$;
 
 revoke all on function public.publish_site_content() from public, anon;
-
 grant execute on function public.publish_site_content() to authenticated;
 
 -- Images uploaded from the editor. Public to read, admins to write.
@@ -147,7 +139,6 @@ set public = excluded.public,
     allowed_mime_types = excluded.allowed_mime_types;
 
 drop policy if exists "Admins upload site images" on storage.objects;
-
 create policy "Admins upload site images"
 on storage.objects
 for insert
@@ -159,7 +150,6 @@ with check (
 );
 
 drop policy if exists "Admins delete site images" on storage.objects;
-
 create policy "Admins delete site images"
 on storage.objects
 for delete

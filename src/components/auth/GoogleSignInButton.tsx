@@ -3,7 +3,7 @@ import { supabase } from "@/supabase-client";
 import { useAuth } from "@/contexts/useAuth";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 
 export default function GoogleSignInButton() {
   const { signInWithGoogleMock } = useAuth();

@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router';
 import { useAuth } from '@/contexts/useAuth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, Mail, ArrowLeft, ShieldCheck } from 'lucide-react';
 import { supabase } from '@/supabase-client';
+import { EditableText } from '@/components/editor/EditableText';
 
 export default function SignUp() {
     const [firstName, setFirstName] = useState('');
@@ -285,14 +286,14 @@ export default function SignUp() {
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/10 via-background to-accent/10 p-4">
+        <div className="min-h-screen flex items-center justify-center bg-linear-to-br from-primary/10 via-background to-accent/10 p-4">
             <Card className="w-full max-w-md transition-all duration-300 shadow-xl border-t-4 border-t-primary">
                 {!isVerifying ? (
                     <>
                         <CardHeader className="space-y-1">
-                            <CardTitle className="text-2xl font-bold text-center">Create Account</CardTitle>
+                            <CardTitle className="text-2xl font-bold text-center"><EditableText id="signup.title" fallback="Create Account" /></CardTitle>
                             <CardDescription className="text-center">
-                                Sign up for a Liberty Parks account
+                                <EditableText id="signup.intro" fallback="Sign up for a Liberty Parks account" />
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-4">

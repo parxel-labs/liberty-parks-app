@@ -6,14 +6,18 @@ import { IoIosBasketball } from 'react-icons/io';
 import { GiFishingNet, GiSoccerBall, GiFishingPole } from 'react-icons/gi';
 import { FaPersonShelter } from 'react-icons/fa6';
 import { TbPlayHandball, TbPicnicTable } from 'react-icons/tb';
-import { GoogleMap, useJsApiLoader, OverlayView } from '@react-google-maps/api';
+import { GoogleMap, useJsApiLoader, OverlayView, MarkerF } from '@react-google-maps/api';
 import { Layout } from '@/components/layout';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { parks, amenityInfo, groupAmenitiesByType, getAmenityListLabel, SHELTER_RESERVATION_URL, parkHasReservableShelters } from '@/data/parkData';
+import { amenityInfo, groupAmenitiesByType, getAmenityListLabel, SHELTER_RESERVATION_URL, parkHasReservableShelters } from '@/data/parkData';
 import { cn } from '@/lib/utils';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { EditableText } from '@/components/editor/EditableText';
+import { MapEditorPanel } from '@/components/editor/MapEditorPanel';
+import { useParks } from '@/data/useParks';
+import { useSiteContent } from '@/contexts/useSiteContent';
 
 
 const amenityFilters = [
@@ -67,6 +71,14 @@ const amenityColorMap: Record<string, string> = {
 };
 
 
+// Pin colors while editing (draggable markers can't use the styled pins).
+const editPinColors: Record<string, string> = {
+  sky: '#0ea5e9', earth: '#92400e', 'earth-white': '#92400e', forest: '#166534', bark: '#57534e',
+  accent: '#d97706', moss: '#4d7c0f', primary: '#15803d', orange: '#f97316', sand: '#eab308',
+  lime: '#84cc16', white: '#f4f4f5', black: '#18181b', purple: '#a855f7', shelter: '#994636',
+  baseball: '#dc2626', 'ocean-blue': '#1e3a8a', red: '#dc2626', yellow: '#facc15', 'ymca-blue': '#2563eb',
+};
+
 const containerStyle = {
   width: '100%',
   height: '100%',
@@ -74,7 +86,14 @@ const containerStyle = {
 
 
 export default function MapPage() {
-  const [selectedPark, setSelectedPark] = useState(parks[0]);
+  const { parks, saveParks } = useParks();
+  const { mode, get } = useSiteContent();
+  const amenityLabel = (type: string) => get(`amenity-type.${type}`, amenityInfo[type]?.label ?? type);
+  const editing = mode === 'edit';
+  const [selectedParkId, setSelectedParkId] = useState(parks[0].id);
+  const selectedPark = parks.find((p) => p.id === selectedParkId) ?? parks[0];
+  const setSelectedPark = (park: { id: string }) => setSelectedParkId(park.id);
+  const [selectedPinId, setSelectedPinId] = useState<string | null>(null);
   const [activeFilter, setActiveFilter] = useState('all');
   const [map, setMap] = useState<google.maps.Map | null>(null);
 
@@ -87,6 +106,8 @@ export default function MapPage() {
   const [locationTracking, setLocationTracking] = useState(false);
   const [locationError, setLocationError] = useState<string | null>(null);
   const watchIdRef = useRef<number | null>(null);
+  // The map's own control buttons call the latest handler through this ref.
+  const findLocationRef = useRef<() => void>(() => {});
 
 
   const { isLoaded, loadError } = useJsApiLoader({
@@ -169,7 +190,9 @@ export default function MapPage() {
       map.panTo({ lat: selectedPark.coordinates.lat, lng: selectedPark.coordinates.lng });
       map.setZoom(16);
     }
-  }, [map, selectedPark, filteredAmenities, locationTracking]);
+    // Refit only when the park or filter changes, not on every pin edit.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [map, selectedPark.id, activeFilter, locationTracking]);
 
 
   // Dynamic trail styling (handles visibility and zoom-based scaling)
@@ -250,7 +273,7 @@ export default function MapPage() {
       btn.style.boxShadow = '0 2px 8px rgba(0,0,0,0.25)';
       btn.style.background = 'white';
     });
-    btn.addEventListener('click', handleFindLocation);
+    btn.addEventListener('click', () => findLocationRef.current());
     map.controls[google.maps.ControlPosition.TOP_CENTER].push(btn);
 
     // --- Toggle Trail button ---
@@ -382,6 +405,10 @@ export default function MapPage() {
     watchIdRef.current = watchId;
   }
 
+  useEffect(() => {
+    findLocationRef.current = handleFindLocation;
+  });
+
   function updateButtonState(active: boolean) {
     const btn = document.getElementById('find-my-location-btn') as HTMLButtonElement | null;
     if (!btn) return;
@@ -418,6 +445,7 @@ export default function MapPage() {
     const center = map.getCenter();
     if (!center) return;
     
+    if (editing) return;
     const lat = center.lat();
     const lng = center.lng();
 
@@ -435,7 +463,7 @@ export default function MapPage() {
         }
       }
     }
-  }, [map, selectedPark]);
+  }, [map, selectedPark, parks, editing]);
 
   const apiKeyMissing = !import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
 
@@ -445,12 +473,8 @@ export default function MapPage() {
       <div className="min-h-screen px-5 sm:px-4 md:px-6 py-8 md:py-12 overflow-x-hidden">
         {/* Page Header */}
         <div className="mb-8">
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-2">
-            Interactive Park Map
-          </h1>
-          <p className="text-muted-foreground">
-            Explore park amenities and find what you need for your visit.
-          </p>
+          <EditableText id="map.title" as="h1" fallback="Interactive Park Map" className="block text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-2" />
+          <EditableText id="map.intro" as="p" multiline fallback="Explore park amenities and find what you need for your visit." className="text-muted-foreground" />
         </div>
 
 
@@ -476,7 +500,7 @@ export default function MapPage() {
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 w-full">
           {/* Sidebar - Park List */}
           <div className="space-y-4 w-full min-w-0">
-            <h2 className="font-heading text-lg font-semibold text-foreground">Select a Park</h2>
+            <EditableText id="map.select-park" as="h2" fallback="Select a Park" className="block font-heading text-lg font-semibold text-foreground" />
             <div className="space-y-2">
               {parks.map((park) => (
                 <button
@@ -498,7 +522,7 @@ export default function MapPage() {
                   className={cn(
                     'w-full text-left p-4 rounded-xl border transition-all',
                     selectedPark.id === park.id
-                      ? 'border-primary bg-primary/5 shadow-sm'
+                      ? 'border-primary bg-primary/5 shadow-xs'
                       : 'border-border bg-card hover:border-primary/30'
                   )}
                 >
@@ -537,8 +561,52 @@ export default function MapPage() {
                       minZoom: 15,
                     }}
                   >
+                    {/* While editing: draggable pins */}
+                    {editing &&
+                      filteredAmenities.map((amenity) => {
+                        const selected = amenity.id === selectedPinId;
+                        return (
+                          <MarkerF
+                            key={amenity.id}
+                            position={amenity.coordinates}
+                            title={amenity.name}
+                            draggable
+                            zIndex={selected ? 1000 : undefined}
+                            icon={{
+                              path: google.maps.SymbolPath.CIRCLE,
+                              scale: selected ? 11 : 8,
+                              fillColor: editPinColors[amenityInfo[amenity.type]?.color] ?? '#15803d',
+                              fillOpacity: 1,
+                              strokeColor: selected ? '#f59e0b' : '#ffffff',
+                              strokeWeight: selected ? 4 : 2,
+                            }}
+                            onClick={() => setSelectedPinId(amenity.id)}
+                            onDragEnd={(e) => {
+                              const lat = e.latLng?.lat();
+                              const lng = e.latLng?.lng();
+                              if (lat === undefined || lng === undefined) return;
+                              setSelectedPinId(amenity.id);
+                              void saveParks(
+                                parks.map((p) =>
+                                  p.id !== selectedPark.id
+                                    ? p
+                                    : {
+                                        ...p,
+                                        amenities: p.amenities.map((a) =>
+                                          a.id === amenity.id
+                                            ? { ...a, coordinates: { lat: Math.round(lat * 1e6) / 1e6, lng: Math.round(lng * 1e6) / 1e6 } }
+                                            : a,
+                                        ),
+                                      },
+                                ),
+                              );
+                            }}
+                          />
+                        );
+                      })}
+
                     {/* Amenities Markers */}
-                    {filteredAmenities.map((amenity) => {
+                    {!editing && filteredAmenities.map((amenity) => {
                       const info = amenityInfo[amenity.type];
                       const IconComponent = IconMap[info.icon] || MapPin;
                       const colorClass = amenityColorMap[info.color] || 'bg-primary text-primary-foreground';
@@ -551,7 +619,7 @@ export default function MapPage() {
                         >
                           <div className="relative -translate-x-1/2 -translate-y-1/2 group cursor-pointer w-6 sm:w-8 h-6 sm:h-8">
                             <div className={cn(
-                              "flex h-6 sm:h-8 w-6 sm:w-8 items-center justify-center rounded-full border-2 shadow-sm transition-transform group-hover:scale-110",
+                              "flex h-6 sm:h-8 w-6 sm:w-8 items-center justify-center rounded-full border-2 shadow-xs transition-transform group-hover:scale-110",
                               colorClass
                             )}>
                               <IconComponent className={['baseball', 'basketball', 'tennis', 'cricket', 'volleyball', 'lacrosse', 'soccer', 'handball', 'picnic-area'].includes(amenity.type) ? 'h-4 sm:h-5 w-4 sm:w-5' : 'h-3 sm:h-4 w-3 sm:w-4'} />
@@ -629,11 +697,30 @@ export default function MapPage() {
                   onClick={() => setActiveFilter(filter.type)}
                   className="shrink-0 text-xs sm:text-sm"
                 >
-                  {filter.label}
+                  <EditableText id={`map.filter.${filter.type}`} fallback={filter.label} />
                 </Button>
               ))}
             </div>
 
+
+            {editing && (
+              <MapEditorPanel
+                park={selectedPark}
+                parks={parks}
+                selectedPinId={selectedPinId}
+                onSelectPin={setSelectedPinId}
+                onSelectPark={(id) => {
+                  setSelectedParkId(id);
+                  setSelectedPinId(null);
+                  setActiveFilter('all');
+                }}
+                saveParks={saveParks}
+                getView={() => {
+                  const c = map?.getCenter();
+                  return c ? { center: { lat: c.lat(), lng: c.lng() }, zoom: map?.getZoom() ?? 16 } : null;
+                }}
+              />
+            )}
 
             {parkHasReservableShelters(selectedPark) && (
               <Button className="w-full" asChild>
@@ -643,7 +730,7 @@ export default function MapPage() {
                   rel="noopener noreferrer"
                 >
                   <FaPersonShelter className="h-4 w-4 mr-2" />
-                  Reserve a Shelter
+                  <EditableText id="parks.reserve-shelter" fallback="Reserve a Shelter" />
                   <ExternalLink className="h-4 w-4 ml-2" />
                 </a>
               </Button>
@@ -652,15 +739,23 @@ export default function MapPage() {
             {/* Amenities List */}
             <Card className="w-full">
               <CardHeader>
-                <CardTitle className="text-lg">Amenities at {selectedPark.name}</CardTitle>
+                <CardTitle className="text-lg">
+                  <EditableText id="map.amenities-heading" fallback="Amenities at {park}" tokens={{ park: selectedPark.name }} />
+                </CardTitle>
               </CardHeader>
               <CardContent>
                 {selectedPark.id === 'big-bear-park' && (
                   <Alert className="mb-4">
                     <Info className="h-4 w-4" />
-                    <AlertTitle>Disclaimer</AlertTitle>
+                    <AlertTitle>
+                      <EditableText id="map.big-bear-disclaimer.title" fallback="Disclaimer" />
+                    </AlertTitle>
                     <AlertDescription>
-                      The 3 extra baseball fields shown near Scioto Ridge Elementary School do not actually belong to Big Bear Park, but have been listed here as they are open for everyone during the summer.
+                      <EditableText
+                        id="map.big-bear-disclaimer.text"
+                        multiline
+                        fallback="The 3 extra baseball fields shown near Scioto Ridge Elementary School do not actually belong to Big Bear Park, but have been listed here as they are open for everyone during the summer."
+                      />
                     </AlertDescription>
                   </Alert>
                 )}
@@ -678,10 +773,10 @@ export default function MapPage() {
                         </div>
                         <div>
                           <p className="font-medium text-foreground text-sm">
-                            {getAmenityListLabel(item, info)}
+                            {getAmenityListLabel(item, { label: amenityLabel(item.type) })}
                           </p>
                           <Badge variant="secondary" className="mt-1 text-xs">
-                            {info?.label || item.type}
+                            <EditableText id={`amenity-type.${item.type}`} fallback={info?.label || item.type} />
                           </Badge>
                         </div>
                       </div>
@@ -689,9 +784,12 @@ export default function MapPage() {
                   })}
                 </div>
                 {listAmenities.length === 0 && (
-                  <p className="text-center text-muted-foreground py-8">
-                    No amenities match the selected filter.
-                  </p>
+                  <EditableText
+                    id="map.no-amenities"
+                    as="p"
+                    fallback="No amenities match the selected filter."
+                    className="text-center text-muted-foreground py-8"
+                  />
                 )}
               </CardContent>
             </Card>

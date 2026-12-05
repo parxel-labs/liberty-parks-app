@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { Layout } from "@/components/layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -31,6 +31,7 @@ import { CALENDAR_ENABLED } from "@/config/features";
 import { supabase } from "@/supabase-client";
 import { useAuth } from "@/contexts/useAuth";
 import { useToast } from "@/hooks/use-toast";
+import { EditableText } from '@/components/editor/EditableText';
 
 const EDGE_FUNCTION_URL =
   `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/get-emails`;
@@ -313,12 +314,8 @@ export default function Announcements() {
       <div className="container py-8 max-w-4xl">
         <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-foreground md:text-4xl mb-2">
-              Announcements &amp; News
-            </h1>
-            <p className="text-muted-foreground">
-              Stay updated with the latest news and announcements for Liberty Township Parks.
-            </p>
+            <EditableText id="announcements.title" as="h1" fallback="Announcements & News" className="block text-3xl font-bold text-foreground md:text-4xl mb-2" />
+            <EditableText id="announcements.intro" as="p" multiline fallback="Stay updated with the latest news and announcements for Liberty Township Parks." className="text-muted-foreground" />
           </div>
           {isAdmin && (
             <Button onClick={openCreate}>
@@ -371,7 +368,7 @@ export default function Announcements() {
         {!loading && announcements.length === 0 && (
           <div className="text-center py-12 text-muted-foreground">
             <Info className="h-12 w-12 mx-auto mb-4 opacity-20" />
-            <p>No announcements at this time.</p>
+            <p><EditableText id="announcements.none" fallback="No announcements at this time." /></p>
           </div>
         )}
 

@@ -2,12 +2,51 @@ import { useEffect, useState, ReactNode } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/supabase-client';
 import { AuthContext } from './auth-context';
+import { TERMS_VERSION } from '@/config/legal';
 
 export function AuthProvider({ children }: { children: ReactNode }) {
     const [user, setUser] = useState<User | null>(null);
     const [session, setSession] = useState<Session | null>(null);
     const [isAdmin, setIsAdmin] = useState<boolean>(false);
     const [loading, setLoading] = useState(true);
+    // Whether the signed-in user has accepted the current terms version.
+    const [termsAccepted, setTermsAccepted] = useState(true);
+
+    const checkAdminStatus = async (userId: string) => {
+        if (!supabase) return;
+
+        try {
+            const [{ data, error }, terms] = await Promise.all([
+                supabase.from('profiles').select('admin').eq('id', userId).single(),
+                supabase
+                    .from('terms_acceptances')
+                    .select('id')
+                    .eq('user_id', userId)
+                    .eq('terms_version', TERMS_VERSION)
+                    .limit(1),
+            ]);
+
+            if (terms.error) {
+                // Don't lock people out of the site if this check fails.
+                console.error('Error checking terms acceptance:', terms.error);
+                setTermsAccepted(true);
+            } else {
+                setTermsAccepted((terms.data ?? []).length > 0);
+            }
+
+            if (error) {
+                console.error('Error fetching admin status:', error);
+                setIsAdmin(false);
+            } else {
+                setIsAdmin(data?.admin ?? false);
+            }
+        } catch (err) {
+            console.error('Error fetching admin status:', err);
+            setIsAdmin(false);
+        } finally {
+            setLoading(false);
+        }
+    };
 
     useEffect(() => {
         // Check if supabase client is available
@@ -50,36 +89,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 checkAdminStatus(session.user.id);
             } else {
                 setIsAdmin(false);
+                setTermsAccepted(true);
                 setLoading(false);
             }
         });
 
         return () => subscription.unsubscribe();
     }, []);
-
-    const checkAdminStatus = async (userId: string) => {
-        if (!supabase) return;
-
-        try {
-            const { data, error } = await supabase
-                .from('profiles')
-                .select('admin')
-                .eq('id', userId)
-                .single();
-
-            if (error) {
-                console.error('Error fetching admin status:', error);
-                setIsAdmin(false);
-            } else {
-                setIsAdmin(data?.admin ?? false);
-            }
-        } catch (err) {
-            console.error('Error fetching admin status:', err);
-            setIsAdmin(false);
-        } finally {
-            setLoading(false);
-        }
-    };
 
     const signIn = async (email: string, password: string) => {
         if (supabase) {
@@ -241,11 +257,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return { session: mockSession, error: null };
     };
 
+    const acceptTerms = async () => {
+        if (!supabase) {
+            setTermsAccepted(true);
+            return { error: null };
+        }
+        const { error } = await supabase.rpc('accept_terms', { p_version: TERMS_VERSION });
+        if (!error) setTermsAccepted(true);
+        return { error: error ? new Error(error.message) : null };
+    };
+
     const value = {
         user,
         session,
         isAdmin,
         loading,
+        needsTermsAcceptance: Boolean(user) && !termsAccepted,
+        acceptTerms,
         signIn,
         signUp,
         signInWithGoogleMock,

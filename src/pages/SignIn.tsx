@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router';
 import { useAuth } from '@/contexts/useAuth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -8,6 +8,8 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
 import GoogleSignInButton from '@/components/auth/GoogleSignInButton';
+import { isNativeApp } from '@/lib/platform';
+import { EditableText } from '@/components/editor/EditableText';
 
 export default function SignIn() {
     const [email, setEmail] = useState('');
@@ -51,12 +53,12 @@ export default function SignIn() {
 
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/10 via-background to-accent/10 p-4">
+        <div className="min-h-screen flex items-center justify-center bg-linear-to-br from-primary/10 via-background to-accent/10 p-4">
             <Card className="w-full max-w-md">
                 <CardHeader className="space-y-1">
-                    <CardTitle className="text-2xl font-bold text-center">Sign In</CardTitle>
+                    <CardTitle className="text-2xl font-bold text-center"><EditableText id="signin.title" fallback="Sign In" /></CardTitle>
                     <CardDescription className="text-center">
-                        Sign in to your Liberty Parks account
+                        <EditableText id="signin.intro" fallback="Sign in to your Liberty Parks account" />
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -74,7 +76,12 @@ export default function SignIn() {
                             />
                         </div>
                         <div className="space-y-2">
-                            <Label htmlFor="password">Password</Label>
+                            <div className="flex items-center justify-between">
+                                <Label htmlFor="password">Password</Label>
+                                <Link to="/forgot-password" className="text-sm text-primary hover:underline">
+                                    Forgot password?
+                                </Link>
+                            </div>
                             <Input
                                 id="password"
                                 type="password"
@@ -97,16 +104,22 @@ export default function SignIn() {
                         </Button>
                     </form>
 
-                    <div className="relative">
-                        <div className="absolute inset-0 flex items-center">
-                            <span className="w-full border-t" />
-                        </div>
-                        <div className="relative flex justify-center text-xs uppercase">
-                            <span className="bg-background px-2 text-muted-foreground">Or continue with</span>
-                        </div>
-                    </div>
+                    {/* Google blocks its web sign-in inside app web views, so the
+                        Android and iOS apps offer email sign-in only. */}
+                    {!isNativeApp() && (
+                        <>
+                            <div className="relative">
+                                <div className="absolute inset-0 flex items-center">
+                                    <span className="w-full border-t" />
+                                </div>
+                                <div className="relative flex justify-center text-xs uppercase">
+                                    <span className="bg-background px-2 text-muted-foreground">Or continue with</span>
+                                </div>
+                            </div>
 
-                    <GoogleSignInButton />
+                            <GoogleSignInButton />
+                        </>
+                    )}
                 </CardContent>
                 <CardFooter className="flex flex-col space-y-2">
                     <div className="text-sm text-center text-muted-foreground">

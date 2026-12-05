@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { IN_APP_REPORTS, PARK_ISSUE_URL, PARK_SELECTOR_ENABLED } from '@/config/features';
 
@@ -61,11 +61,11 @@ const Amenities = () => {
                       )}
                     </Button>
                   </div>
-                  <div className={`bg-gradient-to-br ${amenity.gradient} rounded-lg h-48`}></div>
+                  <div className={`bg-linear-to-br ${amenity.gradient} rounded-lg h-48`}></div>
                 </>
               ) : (
                 <>
-                  <div className={`bg-gradient-to-br ${amenity.gradient} rounded-lg h-48`}></div>
+                  <div className={`bg-linear-to-br ${amenity.gradient} rounded-lg h-48`}></div>
                   <div>
                     <h3 className="text-2xl font-bold mb-4 text-foreground">
                       {amenity.emoji} {amenity.title}

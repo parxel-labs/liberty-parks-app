@@ -8,10 +8,19 @@ updates:
       day: monday
     open-pull-requests-limit: 10
     groups:
+      production-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+        patterns:
+          - "*"
       development-dependencies:
         dependency-type: development
         patterns:
           - "*"
+    ignore:
+      # typescript-eslint does not support TypeScript 7 yet.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /

@@ -6,6 +6,9 @@ export interface AuthContextType {
     session: Session | null;
     isAdmin: boolean;
     loading: boolean;
+    /** Signed in but hasn't accepted the current terms version yet. */
+    needsTermsAcceptance: boolean;
+    acceptTerms: () => Promise<{ error: Error | null }>;
     signIn: (email: string, password: string) => Promise<{ error: AuthError | null }>;
     signUp: (email: string, password: string, firstName: string, lastName: string) => Promise<{ session: Session | null; error: AuthError | null }>;
     signInWithGoogleMock: () => Promise<{ error: AuthError | null }>;

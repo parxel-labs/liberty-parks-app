@@ -656,7 +656,7 @@ export default function ParkSelectorPage() {
                           <div className="space-y-2">
                             <div className="h-2 rounded-full bg-muted overflow-hidden">
                               <div
-                                className="h-full bg-gradient-to-r from-primary to-accent transition-all"
+                                className="h-full bg-linear-to-r from-primary to-accent transition-all"
                                 style={{ width: `${rec.score}%` }}
                               />
                             </div>

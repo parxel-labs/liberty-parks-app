@@ -7,7 +7,6 @@ alter table public.choices
   add column if not exists image_url text;
 
 alter table public.choices drop constraint if exists choices_image_url_check;
-
 alter table public.choices
   add constraint choices_image_url_check check (
     image_url is null
@@ -31,7 +30,6 @@ set public = excluded.public,
     allowed_mime_types = excluded.allowed_mime_types;
 
 drop policy if exists "Admins upload poll images" on storage.objects;
-
 create policy "Admins upload poll images"
 on storage.objects
 for insert
@@ -43,7 +41,6 @@ with check (
 );
 
 drop policy if exists "Admins delete poll images" on storage.objects;
-
 create policy "Admins delete poll images"
 on storage.objects
 for delete

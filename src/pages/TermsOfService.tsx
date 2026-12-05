@@ -1,8 +1,9 @@
 import { FileText, UserCheck, AlertTriangle, Ban, Scale, RefreshCw, Mail } from 'lucide-react';
 import { TOWNSHIP_ADMINISTRATION_EMAIL } from '@/config/contacts';
-import { Link } from 'react-router-dom';
 import { Layout } from '@/components/layout';
 import { Card, CardContent } from '@/components/ui/card';
+import { EditableText } from '@/components/editor/EditableText';
+import { useSiteContent } from '@/contexts/useSiteContent';
 
 const sections = [
   {
@@ -100,22 +101,22 @@ const sections = [
 ];
 
 export default function TermsOfServicePage() {
+  const { get } = useSiteContent();
   return (
     <Layout>
       {/* Hero */}
-      <section className="relative bg-gradient-to-b from-primary/5 to-background py-16 md:py-24">
+      <section className="relative bg-linear-to-b from-primary/5 to-background py-16 md:py-24">
         <div className="container">
           <div className="mx-auto max-w-3xl text-center">
             <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-1.5 text-sm text-primary">
               <FileText className="h-4 w-4" />
-              <span>Please Read Carefully</span>
+              <EditableText id="terms.badge" fallback="Please Read Carefully" />
             </div>
             <h1 className="mb-6 text-4xl font-bold text-foreground md:text-5xl">
-              Terms of Service
+              <EditableText id="terms.title" fallback={'Terms of Service'} />
             </h1>
             <p className="text-lg text-muted-foreground">
-              These Terms of Service govern your use of the Liberty Township Parks app.
-              By using the app you agree to these terms.
+              <EditableText id="terms.intro" multiline fallback={'These Terms of Service govern your use of the Liberty Township Parks app. By using the app you agree to these terms.'} />
             </p>
           </div>
         </div>
@@ -127,13 +128,13 @@ export default function TermsOfServicePage() {
           <div className="mx-auto max-w-3xl">
             <Card className="bg-primary/5 border-primary/20">
               <CardContent className="p-6 text-sm text-muted-foreground leading-relaxed">
-                These Terms of Service ("Terms") are a legal agreement between you and Liberty
-                Township, Ohio governing your access to and use of the Liberty Township Parks
-                web application. Please also review our{' '}
-                <Link to="/privacy-policy" className="text-primary hover:underline">
-                  Privacy Policy
-                </Link>
-                , which is incorporated into these Terms by reference.
+                <EditableText
+                  id="terms.notice"
+                  as="p"
+                  multiline
+                  fallback={'These Terms of Service ("Terms") are a legal agreement between you and Liberty Township, Ohio governing your access to and use of the Liberty Township Parks web application. Please also review our Privacy Policy, which is incorporated into these Terms by reference.'}
+                  link={{ phrase: 'Privacy Policy', to: '/privacy-policy' }}
+                />
               </CardContent>
             </Card>
           </div>
@@ -144,22 +145,22 @@ export default function TermsOfServicePage() {
       <section className="py-16 md:py-20">
         <div className="container">
           <div className="mx-auto max-w-3xl space-y-12">
-            {sections.map((section) => (
+            {sections.map((section, si) => (
               <div key={section.title}>
                 {/* Section header */}
                 <div className="flex items-center gap-3 mb-6">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
                     <section.icon className="h-5 w-5 text-primary" />
                   </div>
-                  <h2 className="text-2xl font-bold text-foreground">{section.title}</h2>
+                  <EditableText id={`terms.s${si + 1}.title`} as="h2" fallback={section.title} className="block text-2xl font-bold text-foreground" />
                 </div>
 
                 {/* Subsections */}
                 <div className="space-y-5 pl-1">
-                  {section.content.map((item) => (
+                  {section.content.map((item, ii) => (
                     <div key={item.subtitle}>
-                      <h3 className="font-semibold text-foreground mb-1">{item.subtitle}</h3>
-                      <p className="text-muted-foreground leading-relaxed text-sm">{item.text}</p>
+                      <EditableText id={`terms.s${si + 1}.item${ii + 1}.subtitle`} as="h3" fallback={item.subtitle} className="block font-semibold text-foreground mb-1" />
+                      <EditableText id={`terms.s${si + 1}.item${ii + 1}.text`} as="p" multiline fallback={item.text} className="text-muted-foreground leading-relaxed text-sm" />
                     </div>
                   ))}
                 </div>
@@ -174,26 +175,26 @@ export default function TermsOfServicePage() {
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
                   <Mail className="h-5 w-5 text-primary" />
                 </div>
-                <h2 className="text-2xl font-bold text-foreground">Contact Us</h2>
+                <EditableText id="terms.contact.title" as="h2" fallback="Contact Us" className="block text-2xl font-bold text-foreground" />
               </div>
               <p className="text-muted-foreground text-sm leading-relaxed mb-6">
-                If you have any questions about these Terms of Service, please contact us:
+                <EditableText id="terms.contact.intro" multiline fallback={'If you have any questions about these Terms of Service, please contact us:'} />
               </p>
               <Card>
                 <CardContent className="p-6 space-y-4">
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1">
-                      Township Administration
+                      <EditableText id="legal.contact.admin-label" fallback="Township Administration" />
                     </p>
-                    <a href={`mailto:${TOWNSHIP_ADMINISTRATION_EMAIL}`} className="text-primary hover:underline text-sm">
-                      {TOWNSHIP_ADMINISTRATION_EMAIL}
+                    <a href={`mailto:${get('legal.contact.email-1', TOWNSHIP_ADMINISTRATION_EMAIL)}`} className="text-primary hover:underline text-sm">
+                      <EditableText id="legal.contact.email-1" fallback={TOWNSHIP_ADMINISTRATION_EMAIL} />
                     </a>
                   </div>
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1">
-                      Office Hours
+                      <EditableText id="legal.contact.hours-label" fallback="Office Hours" />
                     </p>
-                    <p className="text-sm text-muted-foreground">Monday – Friday, 8:00 AM – 5:00 PM ET</p>
+                    <EditableText id="legal.contact.hours" as="p" fallback="Monday – Friday, 8:00 AM – 5:00 PM ET" className="text-sm text-muted-foreground" />
                   </div>
                 </CardContent>
               </Card>
@@ -201,7 +202,7 @@ export default function TermsOfServicePage() {
 
             {/* Last updated */}
             <p className="text-xs text-muted-foreground text-center pt-4">
-              Last updated: April 11, 2026
+              <EditableText id="terms.last-updated" fallback={'Last updated: April 11, 2026'} />
             </p>
           </div>
         </div>

@@ -16,7 +16,6 @@ create table if not exists public.terms_acceptances (
 alter table public.terms_acceptances enable row level security;
 
 drop policy if exists "Users read their own terms acceptances" on public.terms_acceptances;
-
 create policy "Users read their own terms acceptances"
 on public.terms_acceptances
 for select
@@ -24,7 +23,6 @@ to authenticated
 using (user_id = auth.uid() or public.is_staff());
 
 revoke all on table public.terms_acceptances from anon;
-
 revoke insert, update, delete, truncate on table public.terms_acceptances from authenticated;
 
 create or replace function public.accept_terms(p_version text)
@@ -45,7 +43,6 @@ end;
 $$;
 
 revoke all on function public.accept_terms(text) from public, anon;
-
 grant execute on function public.accept_terms(text) to authenticated;
 
 -- Rollback. Do not run this with the statements above.

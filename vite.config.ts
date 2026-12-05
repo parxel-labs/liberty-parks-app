@@ -20,6 +20,8 @@ export default defineConfig(({ mode }) => ({
     // PWA / Offline support
     VitePWA({
       registerType: "autoUpdate",
+      // Registered from src/main.tsx so the native apps can skip it.
+      injectRegister: false,
 
       devOptions: {
         enabled: true,
@@ -83,7 +85,7 @@ export default defineConfig(({ mode }) => ({
 
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "./src"),
+      "@": path.resolve(import.meta.dirname, "./src"),
     },
   },
 }));

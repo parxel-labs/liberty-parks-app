@@ -1,7 +1,8 @@
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { ArrowRight, Map, Calendar, Vote, AlertCircle, Megaphone } from 'lucide-react';
 import { FaMagnifyingGlass } from 'react-icons/fa6';
 import { CALENDAR_ENABLED, IN_APP_REPORTS, PARK_ISSUE_URL, PARK_SELECTOR_ENABLED } from '@/config/features';
+import { EditableText } from '@/components/editor/EditableText';
 
 const features = [
   {
@@ -62,12 +63,14 @@ const FeaturedParks = () => {
     <section className="py-20 md:py-28">
       <div className="container">
         <div className="mx-auto max-w-2xl text-center mb-12 md:mb-16">
-          <h2 className="mb-4 text-3xl font-bold text-foreground md:text-4xl">
-            Powerful Tools for Park Lovers
-          </h2>
-          <p className="text-lg text-muted-foreground">
-            Explore parks with confidence, stay informed, and help shape the future of Liberty Township.
-          </p>
+          <EditableText id="home.features.title" as="h2" fallback="Powerful Tools for Park Lovers" className="mb-4 block text-3xl font-bold text-foreground md:text-4xl" />
+          <EditableText
+            id="home.features.intro"
+            as="p"
+            multiline
+            fallback="Explore parks with confidence, stay informed, and help shape the future of Liberty Township."
+            className="text-lg text-muted-foreground"
+          />
         </div>
 
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
@@ -75,17 +78,25 @@ const FeaturedParks = () => {
             const className =
               'group relative rounded-2xl border border-border bg-card p-6 transition-all hover:border-primary/30 hover:shadow-lg hover:scale-105 animate-fade-in';
             const style = { animationDelay: `${index * 100}ms` };
+            const textKey = feature.href.startsWith('/') ? feature.href.slice(1) : 'report';
             const body = (
               <>
                 <div className={`mb-4 inline-flex h-12 w-12 items-center justify-center rounded-xl ${feature.color}`}>
                   <feature.icon className="h-6 w-6" />
                 </div>
-                <h3 className="mb-2 font-heading text-lg font-semibold text-foreground">
-                  {feature.title}
-                </h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">
-                  {feature.description}
-                </p>
+                <EditableText
+                  id={`home.features.${textKey}.title`}
+                  as="h3"
+                  fallback={feature.title}
+                  className="mb-2 block font-heading text-lg font-semibold text-foreground"
+                />
+                <EditableText
+                  id={`home.features.${textKey}.description`}
+                  as="p"
+                  multiline
+                  fallback={feature.description}
+                  className="text-sm text-muted-foreground leading-relaxed"
+                />
                 <div className="mt-4 flex items-center gap-2 text-sm text-primary opacity-0 transition-opacity group-hover:opacity-100">
                   Explore <ArrowRight className="h-4 w-4" />
                 </div>

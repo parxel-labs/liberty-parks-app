@@ -1,10 +1,12 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { MapPin, Trees, ArrowRight } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import libertyPark from "@/assets/liberty-park.jpg";
 import havenerPark from "@/assets/havener-park.jpg";
 import hyattsPark from "@/assets/hyatts-park.jpg";
+import { EditableText } from '@/components/editor/EditableText';
+import { EditableImage } from '@/components/editor/EditableImage';
 
 const parks = [
   {
@@ -35,21 +37,22 @@ const parks = [
 
 const FeaturedParks = () => {
   return (
-    <section id="parks" className="py-20 md:py-28 bg-gradient-to-b from-secondary/20 to-background">
+    <section id="parks" className="py-20 md:py-28 bg-linear-to-b from-secondary/20 to-background">
       <div className="container mx-auto px-4">
         {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto mb-16">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-sm font-medium mb-4">
             <Trees className="w-4 h-4" />
-            Featured Parks
+            <EditableText id="home.parks.badge" fallback="Featured Parks" />
           </div>
-          <h2 className="mb-4 text-3xl font-bold text-foreground md:text-4xl">
-            Discover Our Green Spaces
-          </h2>
-          <p className="text-muted-foreground text-lg">
-            From peaceful nature trails to vibrant community gathering spots,
-            Liberty Township offers parks for every adventure.
-          </p>
+          <EditableText id="home.parks.title" as="h2" fallback="Discover Our Green Spaces" className="mb-4 block text-3xl font-bold text-foreground md:text-4xl" />
+          <EditableText
+            id="home.parks.intro"
+            as="p"
+            multiline
+            fallback="From peaceful nature trails to vibrant community gathering spots, Liberty Township offers parks for every adventure."
+            className="text-muted-foreground text-lg"
+          />
         </div>
 
         {/* Parks Grid */}
@@ -61,12 +64,14 @@ const FeaturedParks = () => {
             >
               {/* Image */}
               <div className="relative h-56 overflow-hidden">
-                <img
-                  src={park.image}
+                <EditableImage
+                  id={`home.parks.${park.id}.image`}
+                  fallbackSrc={park.image}
                   alt={`${park.name} - ${park.acres} acres`}
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                  buttonClassName="top-3 right-3"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-foreground/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                <div className="absolute inset-0 bg-linear-to-t from-foreground/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                 <div className="absolute bottom-4 left-4 right-4 flex items-center gap-2 text-primary-foreground opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                   <MapPin className="w-4 h-4" />
                   <span className="text-sm font-medium">{park.acres} Acres</span>
@@ -75,12 +80,14 @@ const FeaturedParks = () => {
 
               {/* Content */}
               <CardContent className="p-6">
-                <h3 className="mb-2 font-heading text-lg font-semibold text-foreground">
-                  {park.name}
-                </h3>
-                <p className="text-muted-foreground text-sm mb-4 line-clamp-3">
-                  {park.description}
-                </p>
+                <EditableText id={`home.parks.${park.id}.name`} as="h3" fallback={park.name} className="mb-2 block font-heading text-lg font-semibold text-foreground" />
+                <EditableText
+                  id={`home.parks.${park.id}.description`}
+                  as="p"
+                  multiline
+                  fallback={park.description}
+                  className="text-muted-foreground text-sm mb-4 line-clamp-3"
+                />
 
                 {/* Features */}
                 <div className="flex flex-wrap gap-2 mb-4">
@@ -101,7 +108,7 @@ const FeaturedParks = () => {
 
                 <Button variant="ghost" className="p-0 h-auto text-primary hover:text-primary/80 group/btn" asChild>
                   <Link to={`/parks?park=${park.id}`}>
-                    Learn More
+                    <EditableText id="home.parks.learn-more" fallback="Learn More" />
                     <ArrowRight className="w-4 h-4 ml-1 transition-transform group-hover/btn:translate-x-1" />
                   </Link>
                 </Button>
@@ -114,7 +121,7 @@ const FeaturedParks = () => {
         <div className="text-center mt-12">
           <Link to="/parks">
             <Button variant="outline" size="lg">
-              View All Parks
+              <EditableText id="home.parks.view-all" fallback="View All Parks" />
               <ArrowRight className="w-5 h-5 ml-2" />
             </Button>
           </Link>

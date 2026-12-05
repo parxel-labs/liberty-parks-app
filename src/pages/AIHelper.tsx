@@ -1,4 +1,4 @@
-import { Navigate } from 'react-router-dom';
+import { Navigate } from 'react-router';
 import { PARK_SELECTOR_ENABLED } from '@/config/features';
 import ParkSelectorPage from '@/pages/ParkSelectorPage';
 
