@@ -174,7 +174,6 @@ Edge function secrets:
 - [ ] Parks Supervisor Michael Landon actively managing events calendar
 
 **Growth Initiatives**
-- [ ] School partnerships with local high schools for user acquisition
 - [ ] Press outreach to Columbus Dispatch and local media for feature coverage
 - [ ] Word of mouth campaign through cross country and athletics programs — the original inspiration for the app
 
@@ -189,16 +188,6 @@ Edge function secrets:
 - [ ] Full marketing campaign leveraging township support and press coverage
 - [ ] Target: 2,000+ monthly active users
 - [ ] Sustained engagement through regular events, park updates, and seasonal content
-
-**Regional Expansion**
-- [ ] Expansion conversations initiated with Delaware Township and City of Powell
-- [ ] A separate copy for a neighboring community, using that community's name and parks
-- [ ] Each community keeps its own copy of the app
-
-**Long Term Vision**
-- [ ] Scale to serve all of northern Franklin County and Delaware County
-- [ ] Let other Ohio communities copy the app for their own parks
-- [ ] Open source core architecture for other communities to build on
 
 ---
 
@@ -273,11 +262,6 @@ The app aligns directly with the **Liberty 2040 Comprehensive Plan** goals for:
 **Development:** Free (a student project by two Olentangy Liberty High School students)  
 **Annual Costs:** $900-1,500 (hosting, cloud services)  
 **Maintenance:** Free for 1.5 years (through graduation)
-
-**Optional Revenue Streams:**
-- Local business sponsorships
-- Event listings
-- Donations
 
 ---
 
