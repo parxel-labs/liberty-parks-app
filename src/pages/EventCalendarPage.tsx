@@ -9,7 +9,8 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { ParkEvent, parks } from '@/data/parkData';
+import { ParkEvent } from '@/data/parkData';
+import { useParks } from '@/data/useParks';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { format, startOfMonth, endOfMonth, eachDayOfInterval, isSameMonth, isSameDay, addMonths, subMonths } from 'date-fns';
@@ -27,6 +28,7 @@ const categoryColors: Record<string, string> = {
 const categories = ['all', 'sports', 'community', 'nature', 'fitness', 'family', 'seasonal'];
 
 export default function EventCalendarPage() {
+  const { parks } = useParks();
   const { toast } = useToast();
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);

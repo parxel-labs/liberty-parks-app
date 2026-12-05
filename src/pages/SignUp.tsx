@@ -10,6 +10,7 @@ import { Loader2, Mail, ArrowLeft, ShieldCheck } from 'lucide-react';
 import { supabase } from '@/supabase-client';
 import GoogleSignInButton from '@/components/auth/GoogleSignInButton';
 import { isNativeApp } from '@/lib/platform';
+import { EditableText } from '@/components/editor/EditableText';
 
 export default function SignUp() {
     const [firstName, setFirstName] = useState('');
@@ -292,9 +293,9 @@ export default function SignUp() {
                 {!isVerifying ? (
                     <>
                         <CardHeader className="space-y-1">
-                            <CardTitle className="text-2xl font-bold text-center">Create Account</CardTitle>
+                            <CardTitle className="text-2xl font-bold text-center"><EditableText id="signup.title" fallback="Create Account" /></CardTitle>
                             <CardDescription className="text-center">
-                                Sign up for a Liberty Parks account
+                                <EditableText id="signup.intro" fallback="Sign up for a Liberty Parks account" />
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-4">

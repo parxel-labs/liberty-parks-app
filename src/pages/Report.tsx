@@ -15,6 +15,7 @@ import { useAuth } from '@/contexts/useAuth';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
+import { EditableText } from '@/components/editor/EditableText';
 
 
 const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
@@ -357,12 +358,12 @@ const handleSubmit = async (e: React.FormEvent) => {
               <CheckCircle className="h-10 w-10 text-primary" />
             </div>
             <h1 className="mb-4 text-3xl font-bold text-foreground">
-              Report Submitted!
+              <EditableText id="report.submitted.title" fallback="Report Submitted!" />
             </h1>
             <p className="mb-8 text-muted-foreground">
-              Thank you for helping us maintain Liberty Township parks. Our team will review your report and take appropriate action.
+              <EditableText id="report.submitted.text" fallback="Thank you for helping us maintain Liberty Township parks. Our team will review your report and take appropriate action." multiline />
             </p>
-            <Button onClick={handleReset}>Submit Another Report</Button>
+            <Button onClick={handleReset}><EditableText id="report.submitted.again" fallback="Submit Another Report" /></Button>
           </div>
         </div>
       </Layout>
@@ -380,12 +381,14 @@ const handleSubmit = async (e: React.FormEvent) => {
         {/* Page Header */}
         <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-foreground md:text-4xl mb-2">
-              Report an Issue
-            </h1>
-            <p className="text-muted-foreground">
-              Help us keep our parks safe and beautiful by reporting maintenance issues.
-            </p>
+            <EditableText id="report.title" as="h1" fallback="Report an Issue" className="block text-3xl font-bold text-foreground md:text-4xl mb-2" />
+            <EditableText
+              id="report.intro"
+              as="p"
+              multiline
+              fallback="Help us keep our parks safe and beautiful by reporting maintenance issues."
+              className="text-muted-foreground"
+            />
           </div>
           {isAdmin && (
             <Button variant="outline" onClick={() => navigate('/admin/reports')}>
@@ -399,7 +402,7 @@ const handleSubmit = async (e: React.FormEvent) => {
           {/* Category Selection */}
           <div className="space-y-4">
             <h2 className="font-heading text-lg font-semibold text-foreground">
-              What type of issue?
+              <EditableText id="report.category-title" fallback="What type of issue?" />
             </h2>
             <div className="grid gap-2">
               {reportCategories.map((category) => {
@@ -421,7 +424,7 @@ const handleSubmit = async (e: React.FormEvent) => {
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
                       <Icon className="h-5 w-5 text-primary" />
                     </div>
-                    <span className="font-medium text-foreground">{category.name}</span>
+                    <span className="font-medium text-foreground"><EditableText id={`report.category.${category.id}`} fallback={category.name} /></span>
                   </button>
                 );
               })}
@@ -433,16 +436,16 @@ const handleSubmit = async (e: React.FormEvent) => {
           <div className="lg:col-span-2">
             <Card>
               <CardHeader>
-                <CardTitle>Report Details</CardTitle>
+                <CardTitle><EditableText id="report.details.title" fallback="Report Details" /></CardTitle>
                 <CardDescription>
-                  Please provide as much detail as possible to help us address the issue.
+                  <EditableText id="report.details.intro" fallback="Please provide as much detail as possible to help us address the issue." multiline />
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <form onSubmit={handleSubmit} className="space-y-6">
                   {/* Park Selection */}
                   <div className="space-y-2">
-                    <Label htmlFor="park">Which park?</Label>
+                    <Label htmlFor="park"><EditableText id="report.field.park" fallback="Which park?" /></Label>
                     <Select
                       value={formData.park}
                       onValueChange={(value) => setFormData((prev) => ({ ...prev, park: value }))}
@@ -463,7 +466,7 @@ const handleSubmit = async (e: React.FormEvent) => {
 
                   {/* Issue Title */}
                   <div className="space-y-2">
-                    <Label htmlFor="title">Brief description</Label>
+                    <Label htmlFor="title"><EditableText id="report.field.title" fallback="Brief description" /></Label>
                     <Input
                       id="title"
                       placeholder="e.g., Broken swing on playground"
@@ -476,7 +479,7 @@ const handleSubmit = async (e: React.FormEvent) => {
 
                   {/* Detailed Description */}
                   <div className="space-y-2">
-                    <Label htmlFor="description">Detailed description</Label>
+                    <Label htmlFor="description"><EditableText id="report.field.description" fallback="Detailed description" /></Label>
                     <Textarea
                       id="description"
                       placeholder="Please describe the issue in detail, including the exact location if possible..."
@@ -490,7 +493,7 @@ const handleSubmit = async (e: React.FormEvent) => {
 
                   {/* Photo Upload */}
                   <div className="space-y-2">
-                    <Label>Attach a Photo (optional)</Label>
+                    <Label><EditableText id="report.field.photo" fallback="Attach a Photo (optional)" /></Label>
                     <div className="flex items-center gap-4">
                       <Button
                         type="button"
@@ -543,7 +546,7 @@ const handleSubmit = async (e: React.FormEvent) => {
 
                   {/* Email (optional) */}
                   <div className="space-y-2">
-                    <Label htmlFor="email">Email (optional)</Label>
+                    <Label htmlFor="email"><EditableText id="report.field.email" fallback="Email (optional)" /></Label>
                     <Input
                       id="email"
                       type="email"
@@ -552,14 +555,14 @@ const handleSubmit = async (e: React.FormEvent) => {
                       onChange={(e) => setFormData((prev) => ({ ...prev, email: e.target.value }))}
                     />
                     <p className="text-xs text-muted-foreground">
-                      Provide your email if you'd like updates on your report.
+                      <EditableText id="report.field.email-help" fallback="Provide your email if you'd like updates on your report." />
                     </p>
                   </div>
 
 
                   <Button type="submit" className="w-full gap-2" disabled={!selectedCategory || !formData.park || isUploading}>
                     <Send className="h-4 w-4" />
-                    {isUploading ? 'Uploading & Submitting...' : 'Submit Report'}
+                    {isUploading ? 'Uploading & Submitting...' : <EditableText id="report.submit" fallback="Submit Report" />}
                   </Button>
                 </form>
               </CardContent>
@@ -570,9 +573,9 @@ const handleSubmit = async (e: React.FormEvent) => {
 
         {/* Recent Reports Section */}
         <div className="mt-12">
-          <h2 className="text-2xl font-bold text-foreground mb-6">Recent Reports</h2>
+          <h2 className="text-2xl font-bold text-foreground mb-6"><EditableText id="report.recent-title" fallback="Recent Reports" /></h2>
           {!isLoading && reports.length === 0 && (
-            <p className="text-sm text-muted-foreground">No open reports right now.</p>
+            <p className="text-sm text-muted-foreground"><EditableText id="report.none-open" fallback="No open reports right now." /></p>
           )}
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {reports.map((report) => {
