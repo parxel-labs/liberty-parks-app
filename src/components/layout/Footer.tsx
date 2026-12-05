@@ -80,6 +80,9 @@ export function Footer() {
                 <Mail className="h-4 w-4" />
                 <EditableText id="footer.email" fallback={TOWNSHIP_ADMINISTRATION_EMAIL} />
               </a>
+              <p className="text-sm text-muted-foreground">
+                Liberty Parks is a student project built by two Olentangy Liberty High School students and backed by the Liberty Township trustees.
+              </p>
             </div>
             <div className="flex gap-4 pt-2">
               <Link to="/privacy-policy" className="text-xs text-muted-foreground hover:text-foreground transition-colors">

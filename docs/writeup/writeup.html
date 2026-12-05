@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Liberty Township Parks App</title>
+  <style>
+    @font-face {
+      font-family: "Source Sans 3";
+      src: url("node_modules/@fontsource/source-sans-3/files/source-sans-3-latin-400-normal.woff2") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: "Source Sans 3";
+      src: url("node_modules/@fontsource/source-sans-3/files/source-sans-3-latin-600-normal.woff2") format("woff2");
+      font-weight: 600;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: "Source Sans 3";
+      src: url("node_modules/@fontsource/source-sans-3/files/source-sans-3-latin-700-normal.woff2") format("woff2");
+      font-weight: 700;
+      font-style: normal;
+    }
+
+    :root {
+      --ink: #1c2420;
+      --muted: #4d5a53;
+      --green: #1e4d38;
+      --line: #d5ddd6;
+      --paper: #f6f4ef;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      color: var(--ink);
+      font-family: "Source Sans 3", "Segoe UI", sans-serif;
+      font-size: 11pt;
+      line-height: 1.38;
+      background: white;
+    }
+
+    h1, h2, h3 { font-weight: 700; line-height: 1.15; margin: 0; color: var(--green); }
+    h1 { font-size: 26pt; letter-spacing: -0.02em; }
+    h2 {
+      font-size: 14pt;
+      margin-top: 0.22in;
+      break-after: avoid;
+    }
+    h3 { font-size: 12pt; break-after: avoid; }
+    p { margin: 0.06in 0 0; orphans: 3; widows: 3; }
+
+    .kicker {
+      color: var(--green);
+      font-size: 9pt;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .lede { font-size: 12pt; max-width: 6.6in; margin-top: 0.08in; }
+    .meta { margin-top: 0.1in; color: var(--muted); font-size: 10.5pt; }
+    .rule { height: 3px; width: 1.15in; background: var(--green); margin: 0.12in 0 0.14in; }
+
+    .note {
+      background: var(--paper);
+      border-left: 3px solid var(--green);
+      padding: 0.08in 0.12in;
+      margin-top: 0.1in;
+      font-size: 10.5pt;
+    }
+
+    .feature, .staff-block {
+      display: grid;
+      grid-template-columns: 1.62in 1fr;
+      gap: 0.16in;
+      margin-top: 0.12in;
+      break-inside: avoid;
+    }
+    .feature img, .staff-block img {
+      width: 1.62in;
+      height: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+    .wide {
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      margin-top: 0.08in;
+      display: block;
+    }
+    figure { margin: 0.12in 0 0; break-inside: avoid; }
+    .caption { color: var(--muted); font-size: 8.5pt; margin-top: 0.03in; }
+
+    ul { margin: 0.06in 0 0; padding-left: 0.18in; }
+    li { margin: 0.03in 0; }
+    li::marker { color: var(--green); }
+  </style>
+</head>
+<body>
+  <p class="kicker">Leave-behind for city and township staff</p>
+  <h1>Liberty Township Parks App</h1>
+  <div class="rule"></div>
+  <p class="lede">It is a web app that installs on a phone, with a hosted database. Liberty Parks is a student project built by two Olentangy Liberty High School students and backed by the Liberty Township trustees.</p>
+  <p class="meta">November 18, 2026<br />Rishab Sriram and Thejan Nelahonne, Olentangy Liberty High School</p>
+
+  <h2>The problem</h2>
+  <p>Park information is scattered, and events and closures are hard to find. Residents have no simple way to report an issue. The project notes credit a survey of 30+ residents.</p>
+
+  <h2>What residents can do</h2>
+  <p>The pictures use sample wording so that no resident information is shown. In the version shown here, Calendar is switched on, so it appears in the menu. Park Selector is switched off, so residents do not see it, and it is not described here.</p>
+
+  <article class="feature">
+    <img src="screenshots/map-phone.png" alt="Satellite map of a park with trail lines and amenity markers" />
+    <div>
+      <h3>Map</h3>
+      <p>A resident chooses a park and sees a satellite view with markers for the amenities, and can center the map on the phone.</p>
+      <p>Staff do not edit the map from a control screen. The parks and markers are built into the app.</p>
+    </div>
+  </article>
+  <figure>
+    <img class="wide" src="screenshots/map-desktop.png" alt="The map on a computer, with Havener Park selected" />
+    <p class="caption">The same map on a computer. Havener Park is selected.</p>
+  </figure>
+
+  <article class="feature">
+    <img src="screenshots/park-phone.png" alt="Havener Park page with a photo, address, and amenities" />
+    <div>
+      <h3>Park pages</h3>
+      <p>A resident opens one of the 8 parks and sees a photo, a description, the address, and the amenities. Some pages also link out to reserve a shelter.</p>
+      <p>Staff do not edit park pages from a control screen. That text is part of the app.</p>
+    </div>
+  </article>
+
+  <article class="feature">
+    <img src="screenshots/report-phone.png" alt="Share a Concern page listing issue types" />
+    <div>
+      <h3>Share a Concern</h3>
+      <p>A resident picks an issue type and a park, describes the problem, and can attach a photo. Later, residents can see concerns that staff have marked in progress or resolved.</p>
+      <p>Staff can review every report, change its status, edit the text residents see, remove a photo, or delete the report.</p>
+    </div>
+  </article>
+
+  <article class="feature">
+    <img src="screenshots/voting-phone.png" alt="A sample poll with yes and no totals" />
+    <div>
+      <h3>Voting</h3>
+      <p>A poll is for an amenity or for an event. It can be a yes or no question, or a multiple choice list.</p>
+      <p>Staff choose that when they create the poll. A signed-in resident picks an answer and sees the tally. Staff can also edit or delete the poll.</p>
+    </div>
+  </article>
+
+  <article class="feature">
+    <img src="screenshots/announcements-phone.png" alt="A sample announcement about a closed trail" />
+    <div>
+      <h3>Announcements</h3>
+      <p>A resident reads the title, the date, and the text of each announcement.</p>
+      <p>Staff can add an announcement, edit it, or hide it. A hidden announcement can be restored.</p>
+    </div>
+  </article>
+
+  <h2>What township staff control</h2>
+  <article class="staff-block">
+    <img src="screenshots/reports-phone.png" alt="Staff view for managing reports, with sample text" />
+    <div>
+      <h3>Manage reports</h3>
+      <p>Staff sign in and open Manage reports. From there they update a concern, edit what residents see, or remove it.</p>
+      <p>Staff also edit and hide announcements, and they create, edit, and delete polls.</p>
+    </div>
+  </article>
+
+  <h2>The shut-off switch</h2>
+  <article class="feature">
+    <img src="screenshots/switch-phone.png" alt="The signed-in staff menu, with the Temporarily unavailable switch under Manage reports" />
+    <div>
+      <p>The switch is in the menu after a staff account signs in. It is labeled Temporarily unavailable, under Manage reports.</p>
+      <p>Turning it on takes the app offline for residents immediately. Signed-in staff still use the app. A banner tells them that residents are seeing the unavailable page. Turning the switch off brings the app back.</p>
+    </div>
+  </article>
+  <article class="feature">
+    <img src="screenshots/shutdown-phone.png" alt="The page residents see when the app is switched off" />
+    <div>
+      <p>Residents then see a full page that says Liberty Township Parks is temporarily unavailable. That page has a staff sign-in button.</p>
+    </div>
+  </article>
+
+  <h2>Privacy and ownership</h2>
+  <p>The privacy page says an account stores a name and an email address, with a hashed password. A concern form stores the park, the issue type, a short description, a longer description, an optional email, and an optional photo. Votes are stored with the poll. If a resident centers the map on the phone, the privacy page says that location is not stored on the server. The terms say the content of the app belongs to Liberty Township or its licensors, and that submissions are licensed to the township so staff can use them to operate the parks.</p>
+
+  <h2>What we need from the township</h2>
+  <p>Tell residents the app exists. Put a link on the township website, and mention it in township emails and newsletters.</p>
+  <p>Parks staff need to be ready to use the site themselves. That means signing in, reviewing concerns, posting announcements, running a poll, and knowing how to turn the site off and back on.</p>
+
+  <h2>Questions about how the site was built</h2>
+  <p>This is for site-building questions only.</p>
+  <p>Rishab Sriram: rishabsr25@gmail.com<br />Thejan Nelahonne: nelthejan@gmail.com</p>
+</body>
+</html>
