@@ -1,4 +1,5 @@
 import { Shield, Lock, Eye, Database, Mail, RefreshCw } from 'lucide-react';
+import { TOWNSHIP_ADMINISTRATION_EMAIL } from '@/config/contacts';
 import { Layout } from '@/components/layout';
 import { Card, CardContent } from '@/components/ui/card';
 import { EditableText } from '@/components/editor/EditableText';
@@ -173,22 +174,9 @@ export default function PrivacyPolicyPage() {
                     <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1">
                       <EditableText id="legal.contact.admin-label" fallback="Township Administration" />
                     </p>
-                    <a href={`mailto:${get('legal.contact.email-1', 'cbuehrer@libertytwp.org')}`} className="text-primary hover:underline text-sm">
-                      <EditableText id="legal.contact.email-1" fallback="cbuehrer@libertytwp.org" />
+                    <a href={`mailto:${get('legal.contact.email-1', TOWNSHIP_ADMINISTRATION_EMAIL)}`} className="text-primary hover:underline text-sm">
+                      <EditableText id="legal.contact.email-1" fallback={TOWNSHIP_ADMINISTRATION_EMAIL} />
                     </a>
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1">
-                      <EditableText id="legal.contact.support-label" fallback="App Support" />
-                    </p>
-                    <div className="flex flex-col gap-1">
-                      <a href={`mailto:${get('legal.contact.email-2', 'rishabsr25@gmail.com')}`} className="text-primary hover:underline text-sm">
-                        <EditableText id="legal.contact.email-2" fallback="rishabsr25@gmail.com" />
-                      </a>
-                      <a href={`mailto:${get('legal.contact.email-3', 'nelthejan@gmail.com')}`} className="text-primary hover:underline text-sm">
-                        <EditableText id="legal.contact.email-3" fallback="nelthejan@gmail.com" />
-                      </a>
-                    </div>
                   </div>
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1">

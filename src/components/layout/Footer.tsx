@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import { TreePine, Mail } from 'lucide-react';
+import { TOWNSHIP_ADMINISTRATION_EMAIL } from '@/config/contacts';
 import { CALENDAR_ENABLED } from '@/config/features';
 import { EditableText } from '@/components/editor/EditableText';
 import { useSiteContent } from '@/contexts/useSiteContent';
@@ -60,19 +61,13 @@ export function Footer() {
           <div className="space-y-4">
             <EditableText id="footer.contact-title" as="h3" fallback="Contact" className="block font-heading font-semibold text-foreground" />
             <div className="space-y-2">
+              <p className="text-sm font-medium text-foreground">Township Administration</p>
               <a
-                href={`mailto:${get('footer.email-1', 'rishabsr25@gmail.com')}`}
+                href={`mailto:${get('footer.email', TOWNSHIP_ADMINISTRATION_EMAIL)}`}
                 className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
               >
                 <Mail className="h-4 w-4" />
-                <EditableText id="footer.email-1" fallback="rishabsr25@gmail.com" />
-              </a>
-              <a
-                href={`mailto:${get('footer.email-2', 'nelthejan@gmail.com')}`}
-                className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
-              >
-                <Mail className="h-4 w-4" />
-                <EditableText id="footer.email-2" fallback="nelthejan@gmail.com" />
+                <EditableText id="footer.email" fallback={TOWNSHIP_ADMINISTRATION_EMAIL} />
               </a>
             </div>
             <div className="flex gap-4 pt-2">
