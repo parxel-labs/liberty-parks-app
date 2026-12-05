@@ -740,7 +740,7 @@ export default function MapPage() {
             <Card className="w-full">
               <CardHeader>
                 <CardTitle className="text-lg">
-                  <EditableText id="map.amenities-at" fallback="Amenities at" /> {selectedPark.name}
+                  <EditableText id="map.amenities-heading" fallback="Amenities at {park}" tokens={{ park: selectedPark.name }} />
                 </CardTitle>
               </CardHeader>
               <CardContent>

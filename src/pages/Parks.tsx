@@ -184,7 +184,8 @@ const Parks = () => {
                                                 id="parks.details.reserve-text"
                                                 as="p"
                                                 multiline
-                                                fallback="Book a picnic shelter through Liberty Township's online reservation system."
+                                                fallback="Book a picnic shelter at {park} through Liberty Township's online reservation system."
+                                                tokens={{ park: selectedPark.name }}
                                                 className="text-muted-foreground mb-4"
                                             />
                                             <Button asChild>

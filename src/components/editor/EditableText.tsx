@@ -1,4 +1,5 @@
-import { createElement, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Fragment, ReactNode, createElement, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Link } from 'react-router';
 import { createPortal } from 'react-dom';
 import { RotateCcw } from 'lucide-react';
 import { useSiteContent } from '@/contexts/useSiteContent';
@@ -16,6 +17,33 @@ interface EditableTextProps {
   className?: string;
   /** Allow line breaks (paragraphs). Headings and labels stay on one line. */
   multiline?: boolean;
+  /**
+   * Placeholders filled in for visitors, e.g. { year: "2026" } turns
+   * "{year}" in the text into 2026. Admins see and edit the placeholder.
+   */
+  tokens?: Record<string, string>;
+  /** Show this phrase as a link wherever it appears in the text. */
+  link?: { phrase: string; to: string };
+}
+
+/** Fill in {placeholders} and turn the link phrase into a link. */
+function renderDisplay(value: string, tokens?: Record<string, string>, link?: { phrase: string; to: string }): ReactNode {
+  let text = value;
+  for (const [name, replacement] of Object.entries(tokens ?? {})) {
+    text = text.split(`{${name}}`).join(replacement);
+  }
+  if (!link || !text.includes(link.phrase)) return text;
+  const parts = text.split(link.phrase);
+  return parts.map((part, i) => (
+    <Fragment key={i}>
+      {part}
+      {i < parts.length - 1 && (
+        <Link to={link.to} className="text-primary hover:underline">
+          {link.phrase}
+        </Link>
+      )}
+    </Fragment>
+  ));
 }
 
 const MAX_LENGTH = 5000;
@@ -24,13 +52,13 @@ const MAX_LENGTH = 5000;
  * Text admins can change by clicking it while editing the site. Visitors see
  * plain text. Edits are stored as plain text, never HTML.
  */
-export function EditableText({ id, fallback, as = 'span', className, multiline = false }: EditableTextProps) {
+export function EditableText({ id, fallback, as = 'span', className, multiline = false, tokens, link }: EditableTextProps) {
   const { get, mode, saveDraft, hasDraft } = useSiteContent();
   const value = get(id, fallback);
   const classes = cn(multiline && 'whitespace-pre-line', className);
 
   if (mode !== 'edit') {
-    return createElement(as, { className: classes }, value);
+    return createElement(as, { className: classes }, renderDisplay(value, tokens, link));
   }
   return (
     <EditingText

@@ -1,5 +1,4 @@
 import { FileText, UserCheck, AlertTriangle, Ban, Scale, RefreshCw, Mail } from 'lucide-react';
-import { Link } from 'react-router';
 import { Layout } from '@/components/layout';
 import { Card, CardContent } from '@/components/ui/card';
 import { EditableText } from '@/components/editor/EditableText';
@@ -128,11 +127,13 @@ export default function TermsOfServicePage() {
           <div className="mx-auto max-w-3xl">
             <Card className="bg-primary/5 border-primary/20">
               <CardContent className="p-6 text-sm text-muted-foreground leading-relaxed">
-                <EditableText id="terms.notice.before" fallback={'These Terms of Service ("Terms") are a legal agreement between you and Liberty Township, Ohio governing your access to and use of the Liberty Township Parks web application. Please also review our'} />{' '}
-                <Link to="/privacy-policy" className="text-primary hover:underline">
-                  <EditableText id="footer.link.privacy" fallback="Privacy Policy" />
-                </Link>
-                <EditableText id="terms.notice.after" fallback={', which is incorporated into these Terms by reference.'} />
+                <EditableText
+                  id="terms.notice"
+                  as="p"
+                  multiline
+                  fallback={'These Terms of Service ("Terms") are a legal agreement between you and Liberty Township, Ohio governing your access to and use of the Liberty Township Parks web application. Please also review our Privacy Policy, which is incorporated into these Terms by reference.'}
+                  link={{ phrase: 'Privacy Policy', to: '/privacy-policy' }}
+                />
               </CardContent>
             </Card>
           </div>

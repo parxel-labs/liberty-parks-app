@@ -89,7 +89,11 @@ export function Footer() {
         {/* Copyright */}
         <div className="mt-8 pt-8 border-t border-border">
           <p className="text-center text-sm text-muted-foreground">
-            © {currentYear} <EditableText id="footer.copyright" fallback="Liberty Township Parks. All rights reserved." />
+            <EditableText
+              id="footer.copyright-line"
+              fallback="© {year} Liberty Township Parks. All rights reserved."
+              tokens={{ year: String(currentYear) }}
+            />
           </p>
         </div>
       </div>

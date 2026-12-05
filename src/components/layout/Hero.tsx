@@ -35,8 +35,7 @@ const Hero = () => {
           </div>
 
           <h1 className="mb-6 text-4xl font-bold tracking-tight text-primary-foreground md:text-5xl lg:text-6xl">
-            <EditableText id="home.hero.title" fallback="Discover and Enjoy" />{' '}
-            <EditableText id="home.hero.title-highlight" fallback="Liberty Township's Parks" className="text-accent-foreground" />
+            <EditableText id="home.hero.heading" fallback="Discover and Enjoy Liberty Township's Parks" />
           </h1>
 
           <EditableText
