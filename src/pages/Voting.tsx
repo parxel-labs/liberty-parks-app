@@ -29,6 +29,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import { EditableText } from '@/components/editor/EditableText';
 import { ChoiceListEditor } from '@/components/polls/ChoiceListEditor';
 import { isPollImageUrl, newChoiceDraft, type ChoiceDraft } from '@/components/polls/pollImages';
 
@@ -385,12 +386,8 @@ export default function VotingPage() {
       <div className="container py-8">
         <div className="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-foreground md:text-4xl mb-2">
-              Community Voting
-            </h1>
-            <p className="text-muted-foreground text-sm md:text-base">
-              Your opinion matters. Check back often to share your input and help shape a better park system for everyone.
-            </p>
+            <EditableText id="voting.title" as="h1" fallback="Community Voting" className="block text-3xl font-bold text-foreground md:text-4xl mb-2" />
+            <EditableText id="voting.intro" as="p" multiline fallback="Your opinion matters. Check back often to share your input and help shape a better park system for everyone." className="text-muted-foreground text-sm md:text-base" />
           </div>
 
           {isAdmin && (
@@ -404,7 +401,7 @@ export default function VotingPage() {
         <div className="grid gap-6">
           {polls.length === 0 && (
             <div className="text-center py-12 border rounded-lg bg-muted/20">
-              <p className="text-muted-foreground">No active polls at the moment.</p>
+              <p className="text-muted-foreground"><EditableText id="voting.none" fallback="No active polls at the moment." /></p>
             </div>
           )}
 

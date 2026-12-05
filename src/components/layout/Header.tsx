@@ -17,6 +17,10 @@ import { useAppSettings } from '@/contexts/useAppSettings';
 import { cn } from '@/lib/utils';
 import { DeleteAccountDialog } from '@/components/auth/DeleteAccountDialog';
 import { CALENDAR_ENABLED, PARK_SELECTOR_ENABLED } from '@/config/features';
+import { EditableText } from '@/components/editor/EditableText';
+
+/** Key for a nav label: "/" → "nav.home", "/ai-helper" → "nav.ai-helper". */
+const navKey = (href: string) => `nav.${href === '/' ? 'home' : href.slice(1)}`;
 
 const navLinks = [
   { href: '/', label: 'Home' },
@@ -70,9 +74,7 @@ export function Header() {
           <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary">
             <TreePine className="h-5 w-5 text-primary-foreground" />
           </div>
-          <span className="hidden font-heading text-lg font-semibold text-foreground sm:inline-block">
-            Liberty Township Parks
-          </span>
+          <EditableText id="site.name" fallback="Liberty Township Parks" className="hidden font-heading text-lg font-semibold text-foreground sm:inline-block" />
         </Link>
 
         {/* Desktop Navigation */}
@@ -89,7 +91,7 @@ export function Header() {
                     : 'text-muted-foreground hover:text-foreground hover:bg-muted'
                 )}
               >
-                {link.label}
+                <EditableText id={navKey(link.href)} fallback={link.label} />
               </Link>
             ))}
           </nav>
@@ -143,7 +145,7 @@ export function Header() {
               ) : (
                 <Button size="sm" className="gap-2 text-xs" onClick={() => navigate('/signin')}>
                   <LogIn className="h-3 w-3" />
-                  Sign In
+                  <EditableText id="nav.sign-in" fallback="Sign In" />
                 </Button>
               )}
             </>
@@ -178,7 +180,7 @@ export function Header() {
                     : 'text-muted-foreground hover:text-foreground'
                 )}
               >
-                {link.label}
+                <EditableText id={navKey(link.href)} fallback={link.label} />
               </Link>
             ))}
 
@@ -244,7 +246,7 @@ export function Header() {
                     }}
                   >
                     <LogIn className="h-3 w-3" />
-                    Sign In
+                    <EditableText id="nav.sign-in" fallback="Sign In" />
                   </Button>
                 )}
               </>
