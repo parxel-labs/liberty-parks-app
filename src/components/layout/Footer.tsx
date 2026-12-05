@@ -81,7 +81,7 @@ export function Footer() {
                 <EditableText id="footer.email" fallback={TOWNSHIP_ADMINISTRATION_EMAIL} />
               </a>
               <p className="text-sm text-muted-foreground">
-                This app is a student project built by two Olentangy Liberty High School students and backed by the Liberty Township trustees.
+                Liberty Parks is a student project built by two Olentangy Liberty High School students and backed by the Liberty Township trustees.
               </p>
             </div>
             <div className="flex gap-4 pt-2">

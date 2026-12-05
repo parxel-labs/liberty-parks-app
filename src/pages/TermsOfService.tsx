@@ -118,9 +118,6 @@ export default function TermsOfServicePage() {
             <p className="text-lg text-muted-foreground">
               <EditableText id="terms.intro" multiline fallback={'These Terms of Service govern your use of the Liberty Township Parks app. By using the app you agree to these terms.'} />
             </p>
-            <p className="mt-6 text-sm text-muted-foreground">
-              This app is a student project built by two Olentangy Liberty High School students and backed by the Liberty Township trustees.
-            </p>
           </div>
         </div>
       </section>

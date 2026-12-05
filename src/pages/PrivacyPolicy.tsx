@@ -112,9 +112,6 @@ export default function PrivacyPolicyPage() {
             <p className="text-lg text-muted-foreground">
               <EditableText id="privacy.intro" multiline fallback={'Liberty Township Parks is committed to protecting your personal information and being transparent about how we collect, use, and safeguard your data.'} />
             </p>
-            <p className="mt-6 text-sm text-muted-foreground">
-              This app is a student project built by two Olentangy Liberty High School students and backed by the Liberty Township trustees.
-            </p>
           </div>
         </div>
       </section>

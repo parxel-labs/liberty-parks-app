@@ -71,9 +71,6 @@ export default function AboutPage() {
                     fallback="For decades, we've been dedicated to providing beautiful, safe, and accessible parks for the residents of Liberty Township and Powell, Ohio. Our mission is to enhance the quality of life in our community through exceptional outdoor spaces."
                     className="text-lg text-muted-foreground"
                   />
-                  <p className="mt-6 text-sm text-muted-foreground">
-                    This app is a student project built by two Olentangy Liberty High School students and backed by the Liberty Township trustees.
-                  </p>
                 </div>
               </div>
             </section>
@@ -179,9 +176,6 @@ export default function AboutPage() {
                     fallback="Have questions, suggestions, or feedback? We'd love to hear from you!"
                     className="mb-8 text-muted-foreground"
                   />
-                  <p className="mb-8 text-sm text-muted-foreground">
-                    This app is a student project built by two Olentangy Liberty High School students and backed by the Liberty Township trustees.
-                  </p>
                   <Card className="text-left">
                     <CardContent className="p-6">
                       <div className="space-y-4">
