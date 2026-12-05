@@ -1,6 +1,6 @@
 import { Link, useLocation, useNavigate } from 'react-router';
 import { useState } from 'react';
-import { Menu, X, TreePine, LogIn, LogOut, User, ClipboardList } from 'lucide-react';
+import { Menu, X, TreePine, LogIn, LogOut, User, ClipboardList, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -15,6 +15,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/useAuth';
 import { useAppSettings } from '@/contexts/useAppSettings';
 import { cn } from '@/lib/utils';
+import { DeleteAccountDialog } from '@/components/auth/DeleteAccountDialog';
 import { CALENDAR_ENABLED, PARK_SELECTOR_ENABLED } from '@/config/features';
 
 const navLinks = [
@@ -41,6 +42,7 @@ export function Header() {
   const { maintenanceMode, setMaintenanceMode } = useAppSettings();
   const { toast } = useToast();
   const [savingMaintenance, setSavingMaintenance] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
 
   const handleMaintenanceToggle = async (checked: boolean) => {
     setSavingMaintenance(true);
@@ -108,6 +110,13 @@ export function Header() {
                     <DropdownMenuItem onClick={handleSignOut}>
                       <LogOut className="mr-2 h-4 w-4" />
                       Sign Out
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={() => setDeleteOpen(true)}
+                      className="text-destructive focus:text-destructive"
+                    >
+                      <Trash2 className="mr-2 h-4 w-4" />
+                      Delete account
                     </DropdownMenuItem>
                     {isAdmin && (
                       <>
@@ -213,6 +222,17 @@ export function Header() {
                       <LogOut className="h-4 w-4" />
                       Sign Out
                     </Button>
+                    <Button
+                      variant="ghost"
+                      className="w-full gap-2 text-destructive hover:text-destructive"
+                      onClick={() => {
+                        setIsMenuOpen(false);
+                        setDeleteOpen(true);
+                      }}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                      Delete account
+                    </Button>
                   </div>
                 ) : (
                   <Button
@@ -232,6 +252,8 @@ export function Header() {
           </div>
         </nav>
       )}
+
+      <DeleteAccountDialog open={deleteOpen} onOpenChange={setDeleteOpen} />
     </header>
   );
 }
