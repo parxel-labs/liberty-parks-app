@@ -17,8 +17,8 @@ const Index = () => {
           page="home"
           sections={[
             { id: "hero", label: "Hero", element: <Hero /> },
-            { id: "features", label: "Site features", element: <FeaturedParks /> },
             { id: "parks", label: "Featured parks", element: <Parks /> },
+            { id: "features", label: "Site features", element: <FeaturedParks /> },
             { id: "cta", label: "Call to action", element: <CallToAction /> },
           ]}
         />
