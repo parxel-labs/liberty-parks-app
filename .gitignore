@@ -28,3 +28,6 @@ dist-ssr
 
 # TypeScript incremental build cache
 *.tsbuildinfo
+
+# Playwright MCP screenshots and logs
+.playwright-mcp/

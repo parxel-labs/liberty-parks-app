@@ -21,6 +21,7 @@ import About from "./pages/About";
 import Announcements from "./pages/Announcements";
 import AdminReports from "./pages/AdminReports";
 import SignIn from "./pages/SignIn";
+import ForgotPassword from "./pages/ForgotPassword";
 import SignUp from "./pages/SignUp";
 import NotFound from "./pages/NotFound";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
@@ -60,6 +61,7 @@ function AppRoutes() {
       <Route path="/ai-helper" element={<AIHelper />} />
       <Route path="/about" element={<About />} />
       <Route path="/signin" element={<SignIn />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/signup" element={<SignUp />} />
       <Route path="/privacy-policy" element={<PrivacyPolicy />} />
       <Route path="/terms-of-service" element={<TermsOfService />} />
