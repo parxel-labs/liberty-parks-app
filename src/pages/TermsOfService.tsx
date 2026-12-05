@@ -1,4 +1,5 @@
 import { FileText, UserCheck, AlertTriangle, Ban, Scale, RefreshCw, Mail } from 'lucide-react';
+import { TOWNSHIP_ADMINISTRATION_EMAIL } from '@/config/contacts';
 import { Link } from 'react-router-dom';
 import { Layout } from '@/components/layout';
 import { Card, CardContent } from '@/components/ui/card';
@@ -173,7 +174,7 @@ export default function TermsOfServicePage() {
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
                   <Mail className="h-5 w-5 text-primary" />
                 </div>
-                <h2 className="text-2xl font-bold text-foreground">Questions?</h2>
+                <h2 className="text-2xl font-bold text-foreground">Contact Us</h2>
               </div>
               <p className="text-muted-foreground text-sm leading-relaxed mb-6">
                 If you have any questions about these Terms of Service, please contact us:
@@ -182,24 +183,11 @@ export default function TermsOfServicePage() {
                 <CardContent className="p-6 space-y-4">
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1">
-                      Parks Administration
+                      Township Administration
                     </p>
-                    <a href="mailto:cbuehrer@libertytwp.org" className="text-primary hover:underline text-sm">
-                      cbuehrer@libertytwp.org
+                    <a href={`mailto:${TOWNSHIP_ADMINISTRATION_EMAIL}`} className="text-primary hover:underline text-sm">
+                      {TOWNSHIP_ADMINISTRATION_EMAIL}
                     </a>
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1">
-                      App Support
-                    </p>
-                    <div className="flex flex-col gap-1">
-                      <a href="mailto:rishabsr25@gmail.com" className="text-primary hover:underline text-sm">
-                        rishabsr25@gmail.com
-                      </a>
-                      <a href="mailto:nelthejan@gmail.com" className="text-primary hover:underline text-sm">
-                        nelthejan@gmail.com
-                      </a>
-                    </div>
                   </div>
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1">

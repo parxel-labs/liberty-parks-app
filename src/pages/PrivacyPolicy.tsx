@@ -1,4 +1,5 @@
 import { Shield, Lock, Eye, Database, Mail, RefreshCw } from 'lucide-react';
+import { TOWNSHIP_ADMINISTRATION_EMAIL } from '@/config/contacts';
 import { Layout } from '@/components/layout';
 import { Card, CardContent } from '@/components/ui/card';
 
@@ -173,24 +174,11 @@ export default function PrivacyPolicyPage() {
                 <CardContent className="p-6 space-y-4">
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1">
-                      Parks Administration
+                      Township Administration
                     </p>
-                    <a href="mailto:cbuehrer@libertytwp.org" className="text-primary hover:underline text-sm">
-                      cbuehrer@libertytwp.org
+                    <a href={`mailto:${TOWNSHIP_ADMINISTRATION_EMAIL}`} className="text-primary hover:underline text-sm">
+                      {TOWNSHIP_ADMINISTRATION_EMAIL}
                     </a>
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1">
-                      App Support
-                    </p>
-                    <div className="flex flex-col gap-1">
-                      <a href="mailto:rishabsr25@gmail.com" className="text-primary hover:underline text-sm">
-                        rishabsr25@gmail.com
-                      </a>
-                      <a href="mailto:nelthejan@gmail.com" className="text-primary hover:underline text-sm">
-                        nelthejan@gmail.com
-                      </a>
-                    </div>
                   </div>
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1">

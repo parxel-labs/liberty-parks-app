@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { TreePine, Mail } from 'lucide-react';
+import { TOWNSHIP_ADMINISTRATION_EMAIL } from '@/config/contacts';
 import { CALENDAR_ENABLED, IN_APP_REPORTS, PARK_ISSUE_URL } from '@/config/features';
 
 export function Footer() {
@@ -64,19 +65,13 @@ export function Footer() {
           <div className="space-y-4">
             <h3 className="font-heading font-semibold text-foreground">Contact</h3>
             <div className="space-y-2">
+              <p className="text-sm font-medium text-foreground">Township Administration</p>
               <a
-                href="mailto:rishabsr25@gmail.com"
+                href={`mailto:${TOWNSHIP_ADMINISTRATION_EMAIL}`}
                 className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
               >
                 <Mail className="h-4 w-4" />
-                rishabsr25@gmail.com
-              </a>
-              <a
-                href="mailto:nelthejan@gmail.com"
-                className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
-              >
-                <Mail className="h-4 w-4" />
-                nelthejan@gmail.com
+                {TOWNSHIP_ADMINISTRATION_EMAIL}
               </a>
             </div>
             <div className="flex gap-4 pt-2">
