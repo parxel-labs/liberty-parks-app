@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { ThumbsUp, ThumbsDown, CheckCircle2, AlertCircle, Clock, Plus, Pencil, Trash2 } from 'lucide-react';
+import { ThumbsUp, ThumbsDown, CheckCircle2, AlertCircle, Clock, Plus, Pencil, Trash2, ImageIcon } from 'lucide-react';
 import { Layout } from '@/components/layout';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
@@ -29,6 +29,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import { ChoiceListEditor } from '@/components/polls/ChoiceListEditor';
+import { isPollImageUrl, newChoiceDraft, type ChoiceDraft } from '@/components/polls/pollImages';
 
 
 // Types matching Supabase schema
@@ -47,6 +49,7 @@ interface PollChoice {
   id: string; // uuid
   poll_id: string;
   choice: string;
+  image_url?: string | null;
 }
 
 interface UserVote {
@@ -81,7 +84,7 @@ export default function VotingPage() {
   const [formData, setFormData] = useState<Partial<Poll>>({
     title: '', description: '', classification: 'amenity', tier: 'small', type: 'yes_no', endtime: ''
   });
-  const [choicesInput, setChoicesInput] = useState<string>(''); // Line separated
+  const [choiceDrafts, setChoiceDrafts] = useState<ChoiceDraft[]>([]);
   const pollsLoaded = useRef(false);
 
   const fetchPollsData = useCallback(async () => {
@@ -179,7 +182,7 @@ export default function VotingPage() {
     if (!isDialogOpen) {
       setEditingPoll(null);
       setFormData({ title: '', description: '', classification: 'amenity', tier: 'small', type: 'yes_no', endtime: '' });
-      setChoicesInput('');
+      setChoiceDrafts([newChoiceDraft(), newChoiceDraft()]);
     } else if (editingPoll) {
       setFormData({
         title: editingPoll.title,
@@ -189,7 +192,7 @@ export default function VotingPage() {
         type: editingPoll.type,
         endtime: new Date(editingPoll.endtime).toISOString().slice(0, 16) // Format for datetime-local
       });
-      setChoicesInput(editingPoll.choices.map(c => c.choice).join('\n'));
+      setChoiceDrafts(editingPoll.choices.map(c => newChoiceDraft(c.choice, c.image_url ?? null)));
     }
   }, [isDialogOpen, editingPoll]);
 
@@ -245,6 +248,21 @@ export default function VotingPage() {
   const handleSavePoll = async () => {
     if (!supabase || !formData.title || !formData.endtime) return;
 
+    const choices = choiceDrafts
+      .map(c => ({ choice: c.choice.trim(), image_url: isPollImageUrl(c.image_url) ? c.image_url : null }))
+      .filter(c => c.choice !== '');
+    if (formData.type === 'multiple_choice') {
+      if (choices.length < 2) {
+        toast({ title: 'Add more choices', description: 'A multiple choice poll needs at least 2 named choices.', variant: 'destructive' });
+        return;
+      }
+      // Votes are matched to choices by name, so names must be unique.
+      if (new Set(choices.map(c => c.choice.toLowerCase())).size !== choices.length) {
+        toast({ title: 'Duplicate choices', description: 'Give each choice a different name.', variant: 'destructive' });
+        return;
+      }
+    }
+
     try {
       const pollPayload = {
         title: formData.title,
@@ -277,8 +295,6 @@ export default function VotingPage() {
 
       // Handle Choices for Multiple Choice
       if (formData.type === 'multiple_choice' && pollId) {
-        const choices = choicesInput.split('\n').filter(c => c.trim() !== '');
-
         // Delete old choices if editing (simplest strategy)
         if (editingPoll) {
           await supabase.from('choices').delete().eq('poll_id', pollId);
@@ -287,7 +303,8 @@ export default function VotingPage() {
         if (choices.length > 0) {
           const choicesPayload = choices.map(c => ({
             poll_id: pollId,
-            choice: c.trim()
+            choice: c.choice,
+            image_url: c.image_url,
           }));
           const { error: choicesError } = await supabase.from('choices').insert(choicesPayload);
           if (choicesError) throw choicesError;
@@ -474,10 +491,17 @@ export default function VotingPage() {
                         colorClass = isYes ? 'bg-green-500' : 'bg-red-500';
                       }
 
+                      const image = poll.choices.find(c => c.choice === option)?.image_url;
+
                       return (
                         <div key={option} className="space-y-1">
                           <div className="flex justify-between text-sm">
-                            <span className="font-medium capitalize">{label}</span>
+                            <span className="flex items-center gap-2 font-medium capitalize">
+                              {isPollImageUrl(image) && (
+                                <img src={image} alt="" className="h-6 w-6 rounded object-cover" />
+                              )}
+                              {label}
+                            </span>
                             <span className="text-muted-foreground">
                               {percentage}% ({count} votes)
                             </span>
@@ -520,6 +544,41 @@ export default function VotingPage() {
                         </Button>
                       </div>
                     ) : (
+                      poll.choices.some(c => isPollImageUrl(c.image_url)) ? (
+                        <div role="radiogroup" aria-label={poll.title} className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                          {poll.choices.map((choice) => {
+                            const selected = poll.userVote === choice.choice;
+                            return (
+                              <button
+                                key={choice.id}
+                                type="button"
+                                role="radio"
+                                aria-checked={selected}
+                                disabled={!!votingForPoll}
+                                onClick={() => handleVote(poll.id, choice.choice)}
+                                className={cn(
+                                  "group/choice relative overflow-hidden rounded-xl border-2 text-left transition-all hover:shadow-md disabled:opacity-60",
+                                  selected ? "border-primary ring-2 ring-primary/30" : "border-border hover:border-primary/40"
+                                )}
+                              >
+                                <div className="aspect-4/3 w-full bg-muted">
+                                  {isPollImageUrl(choice.image_url) ? (
+                                    <img src={choice.image_url} alt={choice.choice} className="h-full w-full object-cover" loading="lazy" />
+                                  ) : (
+                                    <div className="flex h-full w-full items-center justify-center text-muted-foreground">
+                                      <ImageIcon className="h-8 w-8 opacity-40" />
+                                    </div>
+                                  )}
+                                </div>
+                                <div className="flex items-center justify-between gap-2 p-3">
+                                  <span className="text-sm font-medium">{choice.choice}</span>
+                                  {selected && <CheckCircle2 className="h-5 w-5 shrink-0 text-primary" />}
+                                </div>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      ) : (
                       <div className="space-y-4">
                         <RadioGroup
                           value={poll.userVote}
@@ -536,6 +595,7 @@ export default function VotingPage() {
                           ))}
                         </RadioGroup>
                       </div>
+                      )
                     )}
                   </div>
                 </CardContent>
@@ -607,13 +667,8 @@ export default function VotingPage() {
               </div>
               {formData.type === 'multiple_choice' && (
                 <div className="grid gap-2">
-                  <Label>Choices (One per line)</Label>
-                  <Textarea
-                    rows={4}
-                    placeholder="Option 1&#10;Option 2&#10;Option 3"
-                    value={choicesInput}
-                    onChange={(e) => setChoicesInput(e.target.value)}
-                  />
+                  <Label>Choices</Label>
+                  <ChoiceListEditor value={choiceDrafts} onChange={setChoiceDrafts} />
                 </div>
               )}
               <div className="grid gap-2">
