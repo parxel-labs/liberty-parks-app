@@ -34,13 +34,61 @@ function isInAppBrowser() {
   return /FBAN|FBAV|Instagram|Line\/|Snapchat|TikTok|LinkedInApp/.test(navigator.userAgent);
 }
 
-/** The iPhone browser, and where its Share button is. */
-function iosBrowser() {
+type IOSBrowser = 'Safari' | 'Chrome' | 'Edge' | 'Firefox';
+
+function iosBrowser(): IOSBrowser {
   const ua = navigator.userAgent;
-  if (/CriOS/.test(ua)) return { name: 'Chrome', share: 'at the right end of the address bar, or under ⋯' };
-  if (/EdgiOS/.test(ua)) return { name: 'Edge', share: 'under ⋯ at the bottom' };
-  if (/FxiOS/.test(ua)) return { name: 'Firefox', share: 'under ☰ at the bottom' };
-  return { name: 'Safari', share: 'at the bottom, or under ⋯' };
+  if (/CriOS/.test(ua)) return 'Chrome';
+  if (/EdgiOS/.test(ua)) return 'Edge';
+  if (/FxiOS/.test(ua)) return 'Firefox';
+  return 'Safari';
+}
+
+/** Safari's page menu button: two equal lines over a shorter one. */
+function SafariMenuIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="inline h-4 w-4 -translate-y-0.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+      <path d="M4 6h16M4 12h16M4 18h9" />
+    </svg>
+  );
+}
+
+const icon = 'inline h-4 w-4 -translate-y-0.5';
+const b = (text: string) => <span className="font-medium text-foreground">{text}</span>;
+const viewMore = <>Tap {b('View More')} if you don't see the next option.</>;
+const addToHome = (
+  <>
+    Tap <SquarePlus className={icon} aria-hidden /> {b('Add to Home Screen')}.
+  </>
+);
+
+/** Step-by-step instructions for each iPhone browser. */
+function iosSteps(browser: IOSBrowser) {
+  switch (browser) {
+    case 'Chrome':
+      return [
+        <>
+          Tap <Share className={icon} aria-hidden /> {b('Share')} on the right side of the address bar.
+        </>,
+        viewMore,
+        addToHome,
+      ];
+    case 'Edge':
+      return [<>Tap {b('⋯')} at the bottom, then <Share className={icon} aria-hidden /> {b('Share')}.</>, viewMore, addToHome];
+    case 'Firefox':
+      return [<>Tap {b('☰')} at the bottom, then <Share className={icon} aria-hidden /> {b('Share')}.</>, viewMore, addToHome];
+    default:
+      return [
+        <>
+          Tap the <SafariMenuIcon /> {b('menu')} button.
+        </>,
+        <>
+          Tap <Share className={icon} aria-hidden /> {b('Share')}.
+        </>,
+        viewMore,
+        addToHome,
+      ];
+  }
 }
 
 function recentlyDismissed() {
@@ -133,12 +181,14 @@ export function InstallPrompt() {
               Add it to your home screen for one-tap access to park maps, events and reports. It's free and uses almost no storage.
             </p>
           ) : (
-            <p className="text-sm text-muted-foreground">
-              In {iosBrowser().name}, tap <Share className="inline h-4 w-4 -translate-y-0.5" aria-hidden />{' '}
-              <span className="font-medium text-foreground">Share</span> ({iosBrowser().share}), then scroll down and tap{' '}
-              <SquarePlus className="inline h-4 w-4 -translate-y-0.5" aria-hidden />{' '}
-              <span className="font-medium text-foreground">Add to Home Screen</span>.
-            </p>
+            <>
+              <p className="text-sm text-muted-foreground">Add it to your home screen in {iosBrowser()}:</p>
+              <ol className="list-decimal space-y-0.5 pl-5 text-sm text-muted-foreground">
+                {iosSteps(iosBrowser()).map((step, i) => (
+                  <li key={i}>{step}</li>
+                ))}
+              </ol>
+            </>
           )}
         </div>
       </div>
