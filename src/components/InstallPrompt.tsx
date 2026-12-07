@@ -34,13 +34,13 @@ function isInAppBrowser() {
   return /FBAN|FBAV|Instagram|Line\/|Snapchat|TikTok|LinkedInApp/.test(navigator.userAgent);
 }
 
-/** Where the Share button is in each iPhone browser. */
-function iosShareHint() {
+/** The iPhone browser, and where its Share button is. */
+function iosBrowser() {
   const ua = navigator.userAgent;
-  if (/CriOS/.test(ua)) return 'at the right end of the address bar, or under ⋯';
-  if (/EdgiOS/.test(ua)) return 'under ⋯ at the bottom';
-  if (/FxiOS/.test(ua)) return 'under ☰ at the bottom';
-  return 'at the bottom, or under ⋯';
+  if (/CriOS/.test(ua)) return { name: 'Chrome', share: 'at the right end of the address bar, or under ⋯' };
+  if (/EdgiOS/.test(ua)) return { name: 'Edge', share: 'under ⋯ at the bottom' };
+  if (/FxiOS/.test(ua)) return { name: 'Firefox', share: 'under ☰ at the bottom' };
+  return { name: 'Safari', share: 'at the bottom, or under ⋯' };
 }
 
 function recentlyDismissed() {
@@ -134,8 +134,8 @@ export function InstallPrompt() {
             </p>
           ) : (
             <p className="text-sm text-muted-foreground">
-              Tap <Share className="inline h-4 w-4 -translate-y-0.5" aria-hidden />{' '}
-              <span className="font-medium text-foreground">Share</span> ({iosShareHint()}), then scroll down and tap{' '}
+              In {iosBrowser().name}, tap <Share className="inline h-4 w-4 -translate-y-0.5" aria-hidden />{' '}
+              <span className="font-medium text-foreground">Share</span> ({iosBrowser().share}), then scroll down and tap{' '}
               <SquarePlus className="inline h-4 w-4 -translate-y-0.5" aria-hidden />{' '}
               <span className="font-medium text-foreground">Add to Home Screen</span>.
             </p>
