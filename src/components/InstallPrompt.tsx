@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router';
-import { Download, Share, SquarePlus, X } from 'lucide-react';
+import { CalendarDays, Download, MapPin, Share, SquarePlus, Vote, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useSiteContent } from '@/contexts/useSiteContent';
 import { isNativeApp } from '@/lib/platform';
@@ -136,7 +136,20 @@ export function InstallPrompt() {
     };
   }, []);
 
-  const visible = (installEvent || showIOSSteps) && !dismissed && mode === 'off' && !HIDDEN_ON.includes(pathname);
+  const visible = Boolean(
+    (installEvent || showIOSSteps) && !dismissed && mode === 'off' && !HIDDEN_ON.includes(pathname),
+  );
+
+  // Keep the page behind the popup from scrolling.
+  useEffect(() => {
+    if (!visible) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [visible]);
+
   if (!visible) return null;
 
   const dismiss = () => {
@@ -156,54 +169,81 @@ export function InstallPrompt() {
     if (outcome === 'dismissed') dismiss();
   };
 
+  const browser = iosBrowser();
+
   return (
     <div
       role="dialog"
-      aria-label="Add Liberty Parks to your home screen"
-      className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-md rounded-xl border bg-card p-4 shadow-lg animate-in slide-in-from-bottom-4 fade-in duration-300"
-      style={{ marginBottom: 'env(safe-area-inset-bottom)' }}
+      aria-modal="true"
+      aria-labelledby="install-prompt-title"
+      className="fixed inset-0 z-[100] flex flex-col overflow-y-auto bg-background animate-in fade-in slide-in-from-bottom-8 duration-300"
+      style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)' }}
+      onKeyDown={(e) => e.key === 'Escape' && dismiss()}
     >
-      <button
-        type="button"
-        onClick={dismiss}
-        className="absolute right-2 top-2 rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
-        aria-label="Not now"
-      >
-        <X className="h-4 w-4" />
-      </button>
-
-      <div className="flex items-start gap-3 pr-6">
-        <img src="/apple-touch-icon.png" alt="" className="h-12 w-12 shrink-0 rounded-xl" />
-        <div className="space-y-1">
-          <p className="font-semibold leading-tight">Get the Liberty Parks app</p>
-          {installEvent ? (
-            <p className="text-sm text-muted-foreground">
-              Add it to your home screen for one-tap access to park maps, events and reports. It's free and uses almost no storage.
-            </p>
-          ) : (
-            <>
-              <p className="text-sm text-muted-foreground">Add it to your home screen in {iosBrowser()}:</p>
-              <ol className="list-decimal space-y-0.5 pl-5 text-sm text-muted-foreground">
-                {iosSteps(iosBrowser()).map((step, i) => (
-                  <li key={i}>{step}</li>
-                ))}
-              </ol>
-            </>
-          )}
-        </div>
+      <div className="flex justify-end p-2">
+        <button
+          type="button"
+          onClick={dismiss}
+          className="rounded-full p-2 text-muted-foreground hover:bg-muted hover:text-foreground"
+          aria-label="Close"
+        >
+          <X className="h-5 w-5" />
+        </button>
       </div>
 
-      {installEvent && (
-        <div className="mt-3 flex gap-2">
-          <Button className="flex-1" onClick={install}>
-            <Download className="mr-2 h-4 w-4" />
+      <div className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center px-6 text-center">
+        <img src="/apple-touch-icon.png" alt="" className="h-20 w-20 rounded-[18px] shadow-lg [@media(min-height:760px)]:h-24 [@media(min-height:760px)]:w-24 [@media(min-height:760px)]:rounded-[22px]" />
+        <h2 id="install-prompt-title" className="mt-5 text-balance font-heading text-[1.75rem] font-bold leading-tight">
+          Get the Liberty Parks app
+        </h2>
+        <p className="mt-2 text-balance text-muted-foreground">
+          Put Liberty Parks on your home screen and open it with one tap, just like an app. It's free and uses almost no
+          storage.
+        </p>
+
+        <ul className="mt-5 flex w-full justify-center gap-6 text-sm text-muted-foreground [@media(max-height:700px)]:hidden">
+          {[
+            { Icon: MapPin, label: 'Park maps' },
+            { Icon: CalendarDays, label: 'Events' },
+            { Icon: Vote, label: 'Polls' },
+          ].map(({ Icon, label }) => (
+            <li key={label} className="flex flex-col items-center gap-1.5">
+              <span className="rounded-full bg-primary/10 p-2.5 text-primary">
+                <Icon className="h-5 w-5" aria-hidden />
+              </span>
+              {label}
+            </li>
+          ))}
+        </ul>
+
+        {!installEvent && (
+          <div className="mt-6 w-full rounded-2xl border bg-card p-4 text-left">
+            <p className="font-semibold">How to add it in {browser}</p>
+            <ol className="mt-3 space-y-3">
+              {iosSteps(browser).map((step, i) => (
+                <li key={i} className="flex items-start gap-3 text-sm text-muted-foreground">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
+                    {i + 1}
+                  </span>
+                  <span className="pt-0.5">{step}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
+      </div>
+
+      <div className="mx-auto w-full max-w-md space-y-2 px-6 pb-4 pt-4">
+        {installEvent && (
+          <Button size="lg" className="w-full" onClick={install}>
+            <Download className="mr-2 h-5 w-5" />
             Install
           </Button>
-          <Button variant="ghost" onClick={dismiss}>
-            Not now
-          </Button>
-        </div>
-      )}
+        )}
+        <Button size="lg" variant="ghost" className="w-full text-muted-foreground" onClick={dismiss}>
+          Not now
+        </Button>
+      </div>
     </div>
   );
 }
