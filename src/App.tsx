@@ -14,6 +14,7 @@ import { MaintenanceScreen } from "@/components/MaintenanceScreen";
 import { SiteContentProvider } from "@/contexts/SiteContentContext";
 import { useSiteContent } from "@/contexts/useSiteContent";
 import { EditorBar } from "@/components/editor/EditorBar";
+import { InstallPrompt } from "@/components/InstallPrompt";
 import { Analytics } from "@vercel/analytics/react";
 import Index from "./pages/Index";
 import Parks from "./pages/Parks";
@@ -97,6 +98,7 @@ function AppRoutes() {
       <Route path="*" element={<NotFound />} />
     </Routes>
     <EditorBar />
+    <InstallPrompt />
     </>
   );
 }

@@ -27,7 +27,7 @@ export default defineConfig(({ mode }) => ({
         enabled: true,
       },
 
-      includeAssets: ["favicon.svg", "robots.txt"],
+      includeAssets: ["favicon.svg", "robots.txt", "apple-touch-icon.png"],
 
       workbox: {
         globPatterns: [
@@ -63,10 +63,13 @@ export default defineConfig(({ mode }) => ({
       manifest: {
         name: "Liberty Township Parks",
         short_name: "Liberty Parks",
+        description: "Park maps, events, polls and reports for Liberty Township parks.",
+        id: "/",
         start_url: "/",
+        scope: "/",
         display: "standalone",
-        background_color: "#ffffff",
-        theme_color: "#ffffff",
+        background_color: "#faf8f5",
+        theme_color: "#faf8f5",
         icons: [
           {
             src: "/pwa-192x192.png",
@@ -77,6 +80,14 @@ export default defineConfig(({ mode }) => ({
             src: "/pwa-512x512.png",
             sizes: "512x512",
             type: "image/png",
+          },
+          {
+            // The tree sits well inside the safe area, so Android can crop
+            // it to a circle or rounded square.
+            src: "/pwa-512x512.png",
+            sizes: "512x512",
+            type: "image/png",
+            purpose: "maskable",
           },
         ],
       },
