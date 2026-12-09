@@ -3,8 +3,7 @@ import { supabase } from "@/supabase-client";
 import { useAuth } from "@/contexts/useAuth";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { useNavigate, useSearchParams } from "react-router";
-import { safeNext } from "@/lib/safeNext";
+import { useNavigate } from "react-router";
 
 interface GoogleSignInButtonProps {
   /** "signup" changes the label to "Sign up with Google". The sign-in itself is the same. */
@@ -15,8 +14,6 @@ export default function GoogleSignInButton({ mode = "signin" }: GoogleSignInButt
   const { signInWithGoogleMock } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const next = safeNext(searchParams.get("next"));
 
   if (!supabase || !import.meta.env.VITE_GOOGLE_CLIENT_ID) {
     // Render fallback mock button if in local developer sandbox mode
@@ -31,7 +28,7 @@ export default function GoogleSignInButton({ mode = "signin" }: GoogleSignInButt
              toast({ title: 'Sign In Failed', description: error.message, variant: 'destructive' });
           } else {
              toast({ title: 'Success', description: 'You have been signed in successfully (Mock)', });
-             navigate(next);
+             navigate('/');
           }
         }}
       >
@@ -70,7 +67,7 @@ export default function GoogleSignInButton({ mode = "signin" }: GoogleSignInButt
               title: "Success",
               description: "You have been signed in successfully",
             });
-            navigate(next);
+            navigate("/");
           }
         }}
         onError={() => {
