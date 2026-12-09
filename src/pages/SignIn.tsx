@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, Link, useSearchParams } from 'react-router';
-import { safeNext } from '@/lib/safeNext';
+import { useNavigate, Link } from 'react-router';
 import { useAuth } from '@/contexts/useAuth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -19,8 +18,6 @@ export default function SignIn() {
     const { signIn } = useAuth();
     const navigate = useNavigate();
     const { toast } = useToast();
-    const [searchParams] = useSearchParams();
-    const next = safeNext(searchParams.get('next'));
 
     const handleEmailSignIn = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -49,7 +46,7 @@ export default function SignIn() {
                 title: 'Success',
                 description: 'You have been signed in successfully',
             });
-            navigate(next);
+            navigate('/');
         }
     };
 

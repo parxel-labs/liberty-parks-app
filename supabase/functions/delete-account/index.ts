@@ -77,16 +77,6 @@ Deno.serve(async (req) => {
     })
   }
 
-  // Park review photos live in a folder named after the user. The reviews
-  // themselves are deleted with the account; remove the files too.
-  const { data: photos } = await admin.storage.from("park-review-photos").list(userId, { limit: 1000 })
-  if (photos?.length) {
-    const { error: photosError } = await admin.storage
-      .from("park-review-photos")
-      .remove(photos.map((f) => `${userId}/${f.name}`))
-    if (photosError) console.error("Review photo delete failed")
-  }
-
   const { error: deleteError } = await admin.auth.admin.deleteUser(userId)
   if (deleteError) {
     console.error(`Account delete failed: ${deleteError.name}`)
