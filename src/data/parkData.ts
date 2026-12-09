@@ -1,5 +1,6 @@
 // Mock data for Liberty Township Parks App
 import libertyPark from "@/assets/liberty-park.jpg";
+import southLibertyPark from "@/assets/south-liberty-park.jpg";
 import havenerPark from "@/assets/havener-park.jpg";
 import bigBearPark from "@/assets/big-bear-park.jpg";
 import hyattsPark from "@/assets/hyatts-park.jpg";
@@ -249,7 +250,7 @@ export const parks: Park[] = [
     address: "2845 Home Rd, Powell, OH 43065",
     coordinates: { lat: 40.187126, lng: -83.082230 },
     zoom: 17,
-    image: libertyPark,
+    image: southLibertyPark,
     amenities: [
       {
         id: "slp-cricket-1",
