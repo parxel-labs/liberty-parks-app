@@ -2,7 +2,7 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Trees, MapPin, X, ExternalLink } from "lucide-react";
+import { Trees, MapPin, X, ExternalLink, Star } from "lucide-react";
 import { useState, useEffect } from "react";
 import { amenityInfo, groupAmenitiesByType, getAmenityListLabel, SHELTER_RESERVATION_URL, parkHasReservableShelters } from "@/data/parkData";
 import { useSearchParams } from "react-router";
@@ -15,26 +15,35 @@ import { EditableText, EditableField } from '@/components/editor/EditableText';
 import { EditableImage } from '@/components/editor/EditableImage';
 import { useParks, PARKS_CONTENT_KEY } from '@/data/useParks';
 import { useSiteContent } from '@/contexts/useSiteContent';
+import { useParkReviews } from '@/components/reviews/useParkReviews';
+import { ParkReviews } from '@/components/reviews/ParkReviews';
+import { PendingReviews } from '@/components/reviews/PendingReviews';
+import { Stars } from '@/components/reviews/StarRating';
 
 const Parks = () => {
     const { parks: allParks, updatePark } = useParks();
     const { hasDraft, get } = useSiteContent();
     const parksChanged = hasDraft(PARKS_CONTENT_KEY);
     const [selectedParkId, setSelectedParkId] = useState<string | null>(null);
+    const [jumpToReviews, setJumpToReviews] = useState(false);
     const selectedPark = allParks.find((p) => p.id === selectedParkId) ?? null;
     const [searchParams] = useSearchParams();
+    const reviews = useParkReviews();
+    const parkName = (id: string) => allParks.find((p) => p.id === id)?.name ?? id;
 
     useEffect(() => {
         const parkId = searchParams.get('park');
         if (parkId) setSelectedParkId(parkId);
     }, [searchParams]);
 
-    const openParkDetails = (park: { id: string }) => {
+    const openParkDetails = (park: { id: string }, toReviews = false) => {
+        setJumpToReviews(toReviews);
         setSelectedParkId(park.id);
     };
 
     const closeParkDetails = () => {
         setSelectedParkId(null);
+        setJumpToReviews(false);
     };
 
     /** Saves one text field of a park in the parks data. */
@@ -58,6 +67,8 @@ const Parks = () => {
                             <EditableText id="parks.title" as="h2" fallback="Our Parks" className="block mb-4 text-3xl font-bold text-foreground md:text-4xl" />
                             <EditableText id="parks.intro" as="p" multiline fallback="Explore all parks in Liberty Township and find your next outdoor destination." className="text-muted-foreground text-lg" />
                         </div>
+
+                        <PendingReviews api={reviews} parkName={parkName} />
 
                         {/* Parks Grid */}
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -87,6 +98,13 @@ const Parks = () => {
                                     {/* Content */}
                                     <CardContent className="p-6 flex flex-col grow">
                                         <EditableField as="h3" value={park.name} changed={parksChanged} onSave={parkField(park.id, 'name')} className="mb-2 block font-heading text-xl font-semibold text-foreground" />
+                                        {reviews.summaries[park.id] && (
+                                            <div className="mb-2 flex items-center gap-1.5 text-sm text-muted-foreground">
+                                                <Stars rating={reviews.summaries[park.id].average} />
+                                                <span className="font-medium text-foreground">{reviews.summaries[park.id].average.toFixed(1)}</span>
+                                                <span>({reviews.summaries[park.id].count})</span>
+                                            </div>
+                                        )}
                                         <div className="flex items-start gap-2 text-muted-foreground text-sm mb-4">
                                             <MapPin className="w-4 h-4 mt-0.5 shrink-0" />
                                             <EditableField value={park.address} changed={parksChanged} onSave={parkField(park.id, 'address')} allowEmpty />
@@ -97,6 +115,17 @@ const Parks = () => {
                                         <div className="flex flex-col gap-2 mt-auto">
                                             <Button className="w-full">
                                                 <EditableText id="parks.learn-more" fallback="Learn More" />
+                                            </Button>
+                                            <Button
+                                                variant="outline"
+                                                className="w-full"
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    openParkDetails(park, true);
+                                                }}
+                                            >
+                                                <Star className="w-4 h-4 mr-2" />
+                                                <EditableText id="parks.leave-review" fallback="Leave a Review" />
                                             </Button>
                                             {parkHasReservableShelters(park) && (
                                                 <Button
@@ -200,6 +229,8 @@ const Parks = () => {
                                             </Button>
                                         </div>
                                     )}
+
+                                    <ParkReviews parkId={selectedPark.id} parkName={selectedPark.name} api={reviews} scrollIntoView={jumpToReviews} />
                                 </div>
                             </>
                         )}
