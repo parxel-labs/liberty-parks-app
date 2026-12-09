@@ -15,6 +15,10 @@ import { EditableText, EditableField } from '@/components/editor/EditableText';
 import { EditableImage } from '@/components/editor/EditableImage';
 import { useParks, PARKS_CONTENT_KEY } from '@/data/useParks';
 import { useSiteContent } from '@/contexts/useSiteContent';
+import { useParkReviews } from '@/components/reviews/useParkReviews';
+import { ParkReviews } from '@/components/reviews/ParkReviews';
+import { PendingReviews } from '@/components/reviews/PendingReviews';
+import { Stars } from '@/components/reviews/StarRating';
 
 const Parks = () => {
     const { parks: allParks, updatePark } = useParks();
@@ -23,6 +27,8 @@ const Parks = () => {
     const [selectedParkId, setSelectedParkId] = useState<string | null>(null);
     const selectedPark = allParks.find((p) => p.id === selectedParkId) ?? null;
     const [searchParams] = useSearchParams();
+    const reviews = useParkReviews();
+    const parkName = (id: string) => allParks.find((p) => p.id === id)?.name ?? id;
 
     useEffect(() => {
         const parkId = searchParams.get('park');
@@ -59,6 +65,8 @@ const Parks = () => {
                             <EditableText id="parks.intro" as="p" multiline fallback="Explore all parks in Liberty Township and find your next outdoor destination." className="text-muted-foreground text-lg" />
                         </div>
 
+                        <PendingReviews api={reviews} parkName={parkName} />
+
                         {/* Parks Grid */}
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                             {allParks.map((park) => (
@@ -87,6 +95,13 @@ const Parks = () => {
                                     {/* Content */}
                                     <CardContent className="p-6 flex flex-col grow">
                                         <EditableField as="h3" value={park.name} changed={parksChanged} onSave={parkField(park.id, 'name')} className="mb-2 block font-heading text-xl font-semibold text-foreground" />
+                                        {reviews.summaries[park.id] && (
+                                            <div className="mb-2 flex items-center gap-1.5 text-sm text-muted-foreground">
+                                                <Stars rating={reviews.summaries[park.id].average} />
+                                                <span className="font-medium text-foreground">{reviews.summaries[park.id].average.toFixed(1)}</span>
+                                                <span>({reviews.summaries[park.id].count})</span>
+                                            </div>
+                                        )}
                                         <div className="flex items-start gap-2 text-muted-foreground text-sm mb-4">
                                             <MapPin className="w-4 h-4 mt-0.5 shrink-0" />
                                             <EditableField value={park.address} changed={parksChanged} onSave={parkField(park.id, 'address')} allowEmpty />
@@ -200,6 +215,8 @@ const Parks = () => {
                                             </Button>
                                         </div>
                                     )}
+
+                                    <ParkReviews parkId={selectedPark.id} parkName={selectedPark.name} api={reviews} />
                                 </div>
                             </>
                         )}
