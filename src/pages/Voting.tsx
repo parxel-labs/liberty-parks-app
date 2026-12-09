@@ -40,7 +40,6 @@ interface Poll {
   title: string;
   description: string;
   classification: 'amenity' | 'event';
-  tier: 'small' | 'medium' | 'big';
   type: 'yes_no' | 'multiple_choice';
   endtime: string; // ISO string
   approved: boolean | null; // null = under decision
@@ -83,7 +82,7 @@ export default function VotingPage() {
   const [editingPoll, setEditingPoll] = useState<PollWithData | null>(null);
   // Form State
   const [formData, setFormData] = useState<Partial<Poll>>({
-    title: '', description: '', classification: 'amenity', tier: 'small', type: 'yes_no', endtime: ''
+    title: '', description: '', classification: 'amenity', type: 'yes_no', endtime: ''
   });
   const [choiceDrafts, setChoiceDrafts] = useState<ChoiceDraft[]>([]);
   const pollsLoaded = useRef(false);
@@ -182,14 +181,13 @@ export default function VotingPage() {
   useEffect(() => {
     if (!isDialogOpen) {
       setEditingPoll(null);
-      setFormData({ title: '', description: '', classification: 'amenity', tier: 'small', type: 'yes_no', endtime: '' });
+      setFormData({ title: '', description: '', classification: 'amenity', type: 'yes_no', endtime: '' });
       setChoiceDrafts([newChoiceDraft(), newChoiceDraft()]);
     } else if (editingPoll) {
       setFormData({
         title: editingPoll.title,
         description: editingPoll.description,
         classification: editingPoll.classification,
-        tier: editingPoll.tier,
         type: editingPoll.type,
         endtime: new Date(editingPoll.endtime).toISOString().slice(0, 16) // Format for datetime-local
       });
@@ -269,7 +267,6 @@ export default function VotingPage() {
         title: formData.title,
         description: formData.description,
         classification: formData.classification,
-        tier: formData.tier,
         type: formData.type,
         endtime: new Date(formData.endtime).toISOString(),
       };
@@ -349,26 +346,8 @@ export default function VotingPage() {
 
     if (!isEnded) return { label: 'In Progress', color: 'bg-blue-500/10 text-blue-500' };
 
-    if (poll.type === 'multiple_choice') {
-      return { label: 'Under Decision', color: 'bg-yellow-500/10 text-yellow-500' };
-    }
-
-    const yesVotes = poll.votes['yes'] || 0;
-    const approvalRate = poll.totalVotes > 0 ? (yesVotes / poll.totalVotes) : 0;
-    const isHighApproval = approvalRate >= 0.67;
-
-    let threshold = 0;
-    if (poll.tier === 'small') threshold = 100;
-    else if (poll.tier === 'medium') threshold = 250;
-    else if (poll.tier === 'big') threshold = 500;
-
-    const meetsThreshold = poll.totalVotes >= threshold;
-
-    if (meetsThreshold && isHighApproval) {
-      return { label: 'Approved', color: 'bg-green-500/10 text-green-500' };
-    } else {
-      return { label: 'Under Decision', color: 'bg-yellow-500/10 text-yellow-500' };
-    }
+    // The township decides what happens once voting closes.
+    return { label: 'Under Decision', color: 'bg-yellow-500/10 text-yellow-500' };
   };
 
   if (isLoading) {
@@ -421,11 +400,6 @@ export default function VotingPage() {
                         <Badge variant="secondary" className={status.color}>
                           {status.label}
                         </Badge>
-                        {poll.tier && (
-                          <Badge variant="outline" className="text-xs text-muted-foreground">
-                            {poll.tier} Tier
-                          </Badge>
-                        )}
                       </div>
                       <CardTitle className="mb-2">{poll.title}</CardTitle>
                       <CardDescription>{poll.description}</CardDescription>
@@ -629,7 +603,7 @@ export default function VotingPage() {
                   placeholder="Describe the proposal..."
                 />
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid gap-4">
                 <div className="grid gap-2">
                   <Label>Category</Label>
                   <Select value={formData.classification} onValueChange={(val) => setFormData({ ...formData, classification: val as Poll['classification'] })}>
@@ -637,17 +611,6 @@ export default function VotingPage() {
                     <SelectContent>
                       <SelectItem value="amenity">Amenity</SelectItem>
                       <SelectItem value="event">Event</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="grid gap-2">
-                  <Label>Tier</Label>
-                  <Select value={formData.tier} onValueChange={(val) => setFormData({ ...formData, tier: val as Poll['tier'] })}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="small">Small (100 votes)</SelectItem>
-                      <SelectItem value="medium">Medium (250 votes)</SelectItem>
-                      <SelectItem value="big">Big (500 votes)</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
