@@ -95,6 +95,8 @@ function ReviewForm({ parkId, parkName, userId, onPosted }: { parkId: string; pa
       return;
     }
     choosePhoto(undefined);
+    setRating(0);
+    setBody('');
     toast({ title: 'Thanks for your review!', description: "It'll appear once it's been approved." });
     onPosted();
   };
@@ -188,7 +190,6 @@ export function ParkReviews({
   const { pathname, search } = useLocation();
   const { reviews, summaries, userId, isAdmin, remove, reload } = api;
   const parkReviews = reviews.filter((r) => r.park_id === parkId && (r.status === 'approved' || r.user_id === userId));
-  const mine = parkReviews.find((r) => r.user_id === userId);
   const summary = summaries[parkId];
   const signInLink = `/signin?next=${encodeURIComponent(`${pathname}${search || `?park=${parkId}`}`)}`;
 
@@ -221,7 +222,7 @@ export function ParkReviews({
             </Button>
           </div>
         ) : (
-          !mine && <ReviewForm parkId={parkId} parkName={parkName} userId={userId} onPosted={reload} />
+          <ReviewForm parkId={parkId} parkName={parkName} userId={userId} onPosted={reload} />
         )}
 
         {parkReviews.length > 0 ? (
