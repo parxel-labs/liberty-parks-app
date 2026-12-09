@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { Camera, Clock, Loader2, Trash2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -153,9 +153,7 @@ function ReviewForm({ parkId, parkName, userId, onPosted }: { parkId: string; pa
       )}
 
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-xs text-muted-foreground">
-          Reviews are checked before they appear. Please avoid photos where people can be recognized.
-        </p>
+        <p className="text-xs text-muted-foreground">Reviews are checked before they appear.</p>
         <Button type="submit" disabled={!rating || saving} className="shrink-0">
           {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           Post review
@@ -166,8 +164,27 @@ function ReviewForm({ parkId, parkName, userId, onPosted }: { parkId: string; pa
 }
 
 /** Ratings, reviews and the review form for one park. */
-export function ParkReviews({ parkId, parkName, api }: { parkId: string; parkName: string; api: ParkReviewsApi }) {
+export function ParkReviews({
+  parkId,
+  parkName,
+  api,
+  scrollIntoView = false,
+}: {
+  parkId: string;
+  parkName: string;
+  api: ParkReviewsApi;
+  /** Scroll to this section when it opens (from "Leave a Review"). */
+  scrollIntoView?: boolean;
+}) {
   const { toast } = useToast();
+  const section = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!scrollIntoView) return;
+    // Wait for the dialog's opening animation before scrolling.
+    const timer = window.setTimeout(() => section.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 250);
+    return () => window.clearTimeout(timer);
+  }, [scrollIntoView, parkId]);
   const { pathname, search } = useLocation();
   const { reviews, summaries, userId, isAdmin, remove, reload } = api;
   const parkReviews = reviews.filter((r) => r.park_id === parkId && (r.status === 'approved' || r.user_id === userId));
@@ -181,7 +198,7 @@ export function ParkReviews({ parkId, parkName, api }: { parkId: string; parkNam
   };
 
   return (
-    <div>
+    <div ref={section} className="scroll-mt-6">
       <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
         <EditableText id="parks.details.reviews" as="h3" fallback="Reviews" className="block text-xl font-semibold" />
         {summary && (

@@ -2,7 +2,7 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Trees, MapPin, X, ExternalLink } from "lucide-react";
+import { Trees, MapPin, X, ExternalLink, Star } from "lucide-react";
 import { useState, useEffect } from "react";
 import { amenityInfo, groupAmenitiesByType, getAmenityListLabel, SHELTER_RESERVATION_URL, parkHasReservableShelters } from "@/data/parkData";
 import { useSearchParams } from "react-router";
@@ -25,6 +25,7 @@ const Parks = () => {
     const { hasDraft, get } = useSiteContent();
     const parksChanged = hasDraft(PARKS_CONTENT_KEY);
     const [selectedParkId, setSelectedParkId] = useState<string | null>(null);
+    const [jumpToReviews, setJumpToReviews] = useState(false);
     const selectedPark = allParks.find((p) => p.id === selectedParkId) ?? null;
     const [searchParams] = useSearchParams();
     const reviews = useParkReviews();
@@ -35,12 +36,14 @@ const Parks = () => {
         if (parkId) setSelectedParkId(parkId);
     }, [searchParams]);
 
-    const openParkDetails = (park: { id: string }) => {
+    const openParkDetails = (park: { id: string }, toReviews = false) => {
+        setJumpToReviews(toReviews);
         setSelectedParkId(park.id);
     };
 
     const closeParkDetails = () => {
         setSelectedParkId(null);
+        setJumpToReviews(false);
     };
 
     /** Saves one text field of a park in the parks data. */
@@ -112,6 +115,17 @@ const Parks = () => {
                                         <div className="flex flex-col gap-2 mt-auto">
                                             <Button className="w-full">
                                                 <EditableText id="parks.learn-more" fallback="Learn More" />
+                                            </Button>
+                                            <Button
+                                                variant="outline"
+                                                className="w-full"
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    openParkDetails(park, true);
+                                                }}
+                                            >
+                                                <Star className="w-4 h-4 mr-2" />
+                                                <EditableText id="parks.leave-review" fallback="Leave a Review" />
                                             </Button>
                                             {parkHasReservableShelters(park) && (
                                                 <Button
@@ -216,7 +230,7 @@ const Parks = () => {
                                         </div>
                                     )}
 
-                                    <ParkReviews parkId={selectedPark.id} parkName={selectedPark.name} api={reviews} />
+                                    <ParkReviews parkId={selectedPark.id} parkName={selectedPark.name} api={reviews} scrollIntoView={jumpToReviews} />
                                 </div>
                             </>
                         )}
