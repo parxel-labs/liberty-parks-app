@@ -34,6 +34,12 @@ export default defineConfig(({ mode }) => ({
           "**/*.{js,css,html,svg,png,jpg,jpeg,webp,ico,json}",
         ],
         navigateFallback: "/index.html",
+        // Keep static crawler files from being replaced by the app shell.
+        navigateFallbackDenylist: [
+          /^\/robots\.txt$/,
+          /^\/sitemap\.xml$/,
+          /^\/\.well-known\//,
+        ],
         runtimeCaching: [
           {
             urlPattern: ({ request }) => request.destination === "image",
