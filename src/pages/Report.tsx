@@ -471,6 +471,7 @@ const handleSubmit = async (e: React.FormEvent) => {
                       id="title"
                       placeholder="e.g., Broken swing on playground"
                       value={formData.title}
+                      maxLength={200}
                       onChange={(e) => setFormData((prev) => ({ ...prev, title: e.target.value }))}
                       required
                     />
@@ -485,6 +486,7 @@ const handleSubmit = async (e: React.FormEvent) => {
                       placeholder="Please describe the issue in detail, including the exact location if possible..."
                       rows={4}
                       value={formData.description}
+                      maxLength={5000}
                       onChange={(e) => setFormData((prev) => ({ ...prev, description: e.target.value }))}
                       required
                     />
@@ -552,6 +554,7 @@ const handleSubmit = async (e: React.FormEvent) => {
                       type="email"
                       placeholder="your@email.com"
                       value={formData.email}
+                      maxLength={254}
                       onChange={(e) => setFormData((prev) => ({ ...prev, email: e.target.value }))}
                     />
                     <p className="text-xs text-muted-foreground">

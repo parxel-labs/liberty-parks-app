@@ -9,7 +9,7 @@ import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/supabase-client';
 
 const CODE_LENGTH = 6;
-const MIN_PASSWORD_LENGTH = 6;
+const MIN_PASSWORD_LENGTH = 10;
 const RESEND_SECONDS = 60;
 
 // Password reset with an emailed code rather than a link, matching sign-up.

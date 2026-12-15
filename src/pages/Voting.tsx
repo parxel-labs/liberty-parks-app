@@ -65,10 +65,10 @@ interface PollWithData extends Poll {
   userVote?: string; // current user's vote option
 }
 
-interface VoteRow {
+interface VoteCountRow {
   poll_id: string;
-  vote_option: string | null;
-  user_id: string;
+  vote_option: string;
+  votes: number | string; // bigint may arrive as a string
 }
 
 export default function VotingPage() {
@@ -113,19 +113,29 @@ export default function VotingPage() {
 
       if (choicesError) throw choicesError;
 
-      // 3. Fetch Votes
-      const { data: votesData, error: votesError } = await supabase
-        .from('voting')
-        .select('*');
+      // 3. Fetch vote totals. Who voted is private; only counts are public.
+      const { data: countsData, error: countsError } = await supabase.rpc('poll_vote_counts');
 
-      if (votesError) throw votesError;
+      if (countsError) throw countsError;
+
+      // 4. Fetch the signed-in user's own votes
+      let myVotes: UserVote[] = [];
+      if (user) {
+        const { data: myVotesData, error: myVotesError } = await supabase
+          .from('voting')
+          .select('poll_id, vote_option')
+          .eq('user_id', user.id);
+
+        if (myVotesError) throw myVotesError;
+        myVotes = (myVotesData ?? []) as UserVote[];
+      }
 
       // Process Data
       const processedPolls = (pollsData as Poll[]).map(poll => {
         const pollChoices = (choicesData as PollChoice[]).filter(c => c.poll_id === poll.id);
 
         // Count votes
-        const pollVotes = ((votesData ?? []) as VoteRow[]).filter(v => v.poll_id === poll.id);
+        const pollCounts = ((countsData ?? []) as VoteCountRow[]).filter(v => v.poll_id === poll.id);
         const voteCounts: Record<string, number> = {};
 
         // Initialize counts
@@ -136,26 +146,20 @@ export default function VotingPage() {
           pollChoices.forEach(c => voteCounts[c.choice] = 0);
         }
 
-        let userVote: string | undefined = undefined;
-
-        pollVotes.forEach(v => {
-          // Count vote
-          const option = v.vote_option;
-          if (option) {
-            voteCounts[option] = (voteCounts[option] || 0) + 1;
-          }
-
-          // Check if it's user's vote
-          if (user && v.user_id === user.id) {
-            userVote = v.vote_option ?? undefined;
-          }
+        let totalVotes = 0;
+        pollCounts.forEach(row => {
+          const count = Number(row.votes);
+          voteCounts[row.vote_option] = (voteCounts[row.vote_option] || 0) + count;
+          totalVotes += count;
         });
+
+        const userVote = myVotes.find(v => v.poll_id === poll.id)?.vote_option;
 
         return {
           ...poll,
           choices: pollChoices,
           votes: voteCounts,
-          totalVotes: pollVotes.length,
+          totalVotes,
           userVote
         };
       });
