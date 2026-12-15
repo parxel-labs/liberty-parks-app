@@ -96,7 +96,20 @@ export function Footer() {
         </div>
 
         {/* Copyright */}
-        <div className="mt-8 pt-8 border-t border-border">
+        <div className="mt-8 pt-8 border-t border-border space-y-2">
+          {/* Not editable on purpose: this line must always be visible. */}
+          <p className="text-center text-sm text-muted-foreground">
+            A student-built site. The official Liberty Township website is{' '}
+            <a
+              href="https://www.libertytwp.org/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary hover:underline"
+            >
+              libertytwp.org
+            </a>
+            .
+          </p>
           <p className="text-center text-sm text-muted-foreground">
             <EditableText
               id="footer.copyright-line"
