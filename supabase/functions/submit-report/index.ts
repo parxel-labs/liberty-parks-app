@@ -14,6 +14,15 @@ const GLOBAL_MAX_REQUESTS = 30
 const ACTION = "submit_report"
 const GLOBAL_ACTION = "submit_report_global"
 
+// Field limits. The report form uses the same ones.
+const MAX_PARK_ID = 100
+const MAX_BRIEF = 200
+const MAX_DETAILED = 5000
+const MAX_EMAIL = 254
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const ISSUE_TYPES = new Set(["maintenance", "safety", "cleanliness", "equipment", "lighting", "other"])
+const REPORT_IMAGE_PREFIX = `${supabaseUrl.replace(/\/$/, "")}/storage/v1/object/public/report-images/`
+
 function allowedOrigin(req: Request): string | null {
   const origin = req.headers.get("origin")
   if (!origin) return null
@@ -164,8 +173,35 @@ Deno.serve(async (req) => {
     })
   }
 
-  const email = typeof body.email === "string" && body.email ? body.email : null
+  if (
+    parkId.length > MAX_PARK_ID ||
+    !ISSUE_TYPES.has(typeOfIssue) ||
+    briefDescription.length > MAX_BRIEF ||
+    detailedDescription.length > MAX_DETAILED
+  ) {
+    return new Response(JSON.stringify({ error: "A field is too long or not allowed" }), {
+      status: 400,
+      headers,
+    })
+  }
+
+  const email = typeof body.email === "string" && body.email.trim() ? body.email.trim() : null
+  if (email && (email.length > MAX_EMAIL || !EMAIL_PATTERN.test(email))) {
+    return new Response(JSON.stringify({ error: "Enter a valid email address" }), {
+      status: 400,
+      headers,
+    })
+  }
+
+  // Only photos uploaded to this project's report-images bucket. Any other
+  // address would load in staff browsers when they open the report.
   const imageUrl = typeof body.image_url === "string" && body.image_url ? body.image_url : null
+  if (imageUrl && (imageUrl.length > 1000 || !imageUrl.startsWith(REPORT_IMAGE_PREFIX))) {
+    return new Response(JSON.stringify({ error: "Photo address not allowed" }), {
+      status: 400,
+      headers,
+    })
+  }
 
   const { error: insertError } = await supabase.from("reports").insert({
     park_id: parkId,

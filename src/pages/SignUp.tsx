@@ -89,10 +89,10 @@ export default function SignUp() {
             return;
         }
 
-        if (password.length < 6) {
+        if (password.length < 10) {
             toast({
                 title: 'Error',
-                description: 'Password must be at least 6 characters',
+                description: 'Password must be at least 10 characters',
                 variant: 'destructive',
             });
             return;
