@@ -10,17 +10,17 @@ import everyKidsPlayground from "@/assets/every-kids-playground.jpg";
 import libertyParkSign from "@/assets/liberty-park-sign.jpg";
 import patriot5k from "@/assets/patriot-5k.png";
 
-const MISSION_TEXT = `Liberty Township Parks is committed to creating and maintaining vibrant outdoor spaces that bring our community together. We believe every resident deserves access to quality parks, trails, and recreational facilities.
+const MISSION_TEXT = `We're students who built this site to make Liberty Township's parks easier to find and enjoy. We believe every resident should be able to see what the parks offer, what's happening in them, and how to share a concern.
 
-Our team works year-round to ensure our parks are safe, clean, and welcoming for families, athletes, nature enthusiasts, and everyone in between.
+The parks themselves are run by Liberty Township. This site gathers park information, events, and community polls in one place, and passes residents' concerns along.
 
-Through community engagement and thoughtful planning, we continuously improve our parks based on resident feedback and evolving needs.`;
+For official township business, visit libertytwp.org.`;
 
 const stats = [
   { icon: TreePine, value: '8', label: 'Community Parks' },
-  { icon: Users, value: '35,000+', label: 'Residents Served' },
-  { icon: Calendar, value: '100+', label: 'Annual Events' },
-  { icon: Award, value: '50+', label: 'Years of Service' },
+  { icon: Users, value: '35,000+', label: 'Township Residents' },
+  { icon: Calendar, value: '100+', label: 'Events a Year' },
+  { icon: Award, value: '2', label: 'Student Builders' },
 ];
 
 const parkHighlights = [
@@ -61,14 +61,14 @@ export default function AboutPage() {
                 <div className="mx-auto max-w-3xl text-center">
                   <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-1.5 text-sm text-primary">
                     <Heart className="h-4 w-4" />
-                    <EditableText id="about.hero.badge" fallback="Serving Our Community" />
+                    <EditableText id="about.hero.badge" fallback="A Student Project" />
                   </div>
                   <EditableText id="about.hero.title" as="h1" fallback="About Liberty Township's Parks" className="mb-6 block text-4xl font-bold text-foreground md:text-5xl" />
                   <EditableText
                     id="about.hero.intro"
                     as="p"
                     multiline
-                    fallback="For decades, we've been dedicated to providing beautiful, safe, and accessible parks for the residents of Liberty Township and Powell, Ohio. Our mission is to enhance the quality of life in our community through exceptional outdoor spaces."
+                    fallback="Liberty Township Parks is a student-built guide to the parks of Liberty Township and Powell, Ohio. The parks are run by Liberty Township; the official township website is libertytwp.org."
                     className="text-lg text-muted-foreground"
                   />
                 </div>
