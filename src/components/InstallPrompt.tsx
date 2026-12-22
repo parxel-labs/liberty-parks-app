@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router';
-import { CalendarDays, Download, MapPin, Share, SquarePlus, Vote, X } from 'lucide-react';
+import { CalendarDays, MapPin, Share, SquarePlus, Vote, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useSiteContent } from '@/contexts/useSiteContent';
 import { isNativeApp } from '@/lib/platform';
 
 const DISMISSED_KEY = 'install-prompt-dismissed-at';
 const DISMISS_DAYS = 30;
-const SHOW_AFTER_MS = 4000;
+const SHOW_AFTER_MS = 1000;
 const HIDDEN_ON = ['/accept-terms', '/signin', '/signup', '/forgot-password'];
 
 /** Chrome's install event (not in TypeScript's DOM types yet). */
@@ -29,9 +29,9 @@ function isIOS() {
   return /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
 }
 
-/** Apps like Instagram or Facebook open links in a browser that can't add to the home screen. */
+/** Apps like the Google app or Instagram show links in their own viewer, which can't add to the home screen. */
 function isInAppBrowser() {
-  return /FBAN|FBAV|Instagram|Line\/|Snapchat|TikTok|LinkedInApp/.test(navigator.userAgent);
+  return /GSA\/|FBAN|FBAV|FBIOS|Instagram|Line\/|Snapchat|TikTok|musical_ly|LinkedInApp|Pinterest/.test(navigator.userAgent);
 }
 
 type IOSBrowser = 'Safari' | 'Chrome' | 'Edge' | 'Firefox';
@@ -112,6 +112,8 @@ export function InstallPrompt() {
   const [installEvent, setInstallEvent] = useState<BeforeInstallPromptEvent | null>(null);
   const [showIOSSteps, setShowIOSSteps] = useState(false);
   const [dismissed, setDismissed] = useState(false);
+  // The browser's own steps, shown when its share menu can't be opened for them.
+  const [showBrowserSteps, setShowBrowserSteps] = useState(false);
 
   useEffect(() => {
     if (isNativeApp() || isStandalone() || recentlyDismissed()) return;
@@ -170,6 +172,28 @@ export function InstallPrompt() {
   };
 
   const browser = iosBrowser();
+  const canShare = typeof navigator.share === 'function';
+  const useShareButton = canShare && !showBrowserSteps;
+
+  // Opens the phone's share menu, which has Add to Home Screen under View More.
+  const openShareMenu = async () => {
+    try {
+      await navigator.share({ title: 'Liberty Parks', url: window.location.href });
+    } catch (error) {
+      // Closing the menu is not an error. Anything else: fall back to the browser's steps.
+      if (!(error instanceof DOMException && error.name === 'AbortError')) setShowBrowserSteps(true);
+    }
+  };
+
+  const steps = useShareButton
+    ? [
+        <>
+          Tap <Share className={icon} aria-hidden /> {b('Open Share menu')} below.
+        </>,
+        <>Tap {b('View More')}.</>,
+        addToHome,
+      ]
+    : iosSteps(browser);
 
   return (
     <div
@@ -194,11 +218,11 @@ export function InstallPrompt() {
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center px-6 text-center">
         <img src="/apple-touch-icon.png" alt="" className="h-20 w-20 rounded-[18px] shadow-lg [@media(min-height:760px)]:h-24 [@media(min-height:760px)]:w-24 [@media(min-height:760px)]:rounded-[22px]" />
         <h2 id="install-prompt-title" className="mt-5 text-balance font-heading text-[1.75rem] font-bold leading-tight">
-          Get the Liberty Parks app
+          Add a shortcut to your home screen
         </h2>
         <p className="mt-2 text-balance text-muted-foreground">
-          Put Liberty Parks on your home screen and open it with one tap, just like an app. It's free and uses almost no
-          storage.
+          Open Liberty Parks with one tap, right from your home screen. It's a shortcut to this website, so there's
+          nothing to download.
         </p>
 
         <ul className="mt-5 flex w-full justify-center gap-6 text-sm text-muted-foreground [@media(max-height:700px)]:hidden">
@@ -218,9 +242,9 @@ export function InstallPrompt() {
 
         {!installEvent && (
           <div className="mt-6 w-full rounded-2xl border bg-card p-4 text-left">
-            <p className="font-semibold">How to add it in {browser}</p>
+            <p className="font-semibold">{useShareButton ? 'How to add it' : `How to add it in ${browser}`}</p>
             <ol className="mt-3 space-y-3">
-              {iosSteps(browser).map((step, i) => (
+              {steps.map((step, i) => (
                 <li key={i} className="flex items-start gap-3 text-sm text-muted-foreground">
                   <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
                     {i + 1}
@@ -236,9 +260,26 @@ export function InstallPrompt() {
       <div className="mx-auto w-full max-w-md space-y-2 px-6 pb-4 pt-4">
         {installEvent && (
           <Button size="lg" className="w-full" onClick={install}>
-            <Download className="mr-2 h-5 w-5" />
-            Install
+            <SquarePlus className="mr-2 h-5 w-5" />
+            Add to Home Screen
           </Button>
+        )}
+        {!installEvent && canShare && (
+          <>
+            {useShareButton && (
+              <Button size="lg" className="w-full" onClick={openShareMenu}>
+                <Share className="mr-2 h-5 w-5" />
+                Open Share menu
+              </Button>
+            )}
+            <button
+              type="button"
+              onClick={() => setShowBrowserSteps((shown) => !shown)}
+              className="w-full py-1 text-sm text-primary hover:underline"
+            >
+              {showBrowserSteps ? 'Use the Share button instead' : `Use ${browser}'s menu instead`}
+            </button>
+          </>
         )}
         <Button size="lg" variant="ghost" className="w-full text-muted-foreground" onClick={dismiss}>
           Not now
