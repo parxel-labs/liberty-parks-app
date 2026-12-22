@@ -112,8 +112,6 @@ export function InstallPrompt() {
   const [installEvent, setInstallEvent] = useState<BeforeInstallPromptEvent | null>(null);
   const [showIOSSteps, setShowIOSSteps] = useState(false);
   const [dismissed, setDismissed] = useState(false);
-  // The browser's own steps, shown when its share menu can't be opened for them.
-  const [showBrowserSteps, setShowBrowserSteps] = useState(false);
 
   useEffect(() => {
     if (isNativeApp() || isStandalone() || recentlyDismissed()) return;
@@ -171,29 +169,9 @@ export function InstallPrompt() {
     if (outcome === 'dismissed') dismiss();
   };
 
+  // No button opens the share menu for them: the menu a website opens with
+  // navigator.share() has no Add to Home Screen, only the browser's own does.
   const browser = iosBrowser();
-  const canShare = typeof navigator.share === 'function';
-  const useShareButton = canShare && !showBrowserSteps;
-
-  // Opens the phone's share menu, which has Add to Home Screen under View More.
-  const openShareMenu = async () => {
-    try {
-      await navigator.share({ title: 'Liberty Parks', url: window.location.href });
-    } catch (error) {
-      // Closing the menu is not an error. Anything else: fall back to the browser's steps.
-      if (!(error instanceof DOMException && error.name === 'AbortError')) setShowBrowserSteps(true);
-    }
-  };
-
-  const steps = useShareButton
-    ? [
-        <>
-          Tap <Share className={icon} aria-hidden /> {b('Open Share menu')} below.
-        </>,
-        <>Tap {b('View More')}.</>,
-        addToHome,
-      ]
-    : iosSteps(browser);
 
   return (
     <div
@@ -242,9 +220,9 @@ export function InstallPrompt() {
 
         {!installEvent && (
           <div className="mt-6 w-full rounded-2xl border bg-card p-4 text-left">
-            <p className="font-semibold">{useShareButton ? 'How to add it' : `How to add it in ${browser}`}</p>
+            <p className="font-semibold">How to add it in {browser}</p>
             <ol className="mt-3 space-y-3">
-              {steps.map((step, i) => (
+              {iosSteps(browser).map((step, i) => (
                 <li key={i} className="flex items-start gap-3 text-sm text-muted-foreground">
                   <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
                     {i + 1}
@@ -263,23 +241,6 @@ export function InstallPrompt() {
             <SquarePlus className="mr-2 h-5 w-5" />
             Add to Home Screen
           </Button>
-        )}
-        {!installEvent && canShare && (
-          <>
-            {useShareButton && (
-              <Button size="lg" className="w-full" onClick={openShareMenu}>
-                <Share className="mr-2 h-5 w-5" />
-                Open Share menu
-              </Button>
-            )}
-            <button
-              type="button"
-              onClick={() => setShowBrowserSteps((shown) => !shown)}
-              className="w-full py-1 text-sm text-primary hover:underline"
-            >
-              {showBrowserSteps ? 'Use the Share button instead' : `Use ${browser}'s menu instead`}
-            </button>
-          </>
         )}
         <Button size="lg" variant="ghost" className="w-full text-muted-foreground" onClick={dismiss}>
           Not now
