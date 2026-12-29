@@ -19,6 +19,11 @@ export default defineConfig(({ mode }) => ({
 
     // PWA / Offline support
     VitePWA({
+      // Offline copy is off for now. This ships a sw.js that deletes the saved
+      // copy on every device that has one, so everyone loads the newest version
+      // from the server. To bring offline back, remove this line and restore
+      // registerSW() in src/main.tsx.
+      selfDestroying: true,
       registerType: "autoUpdate",
       // Registered from src/main.tsx so the native apps can skip it.
       injectRegister: false,
